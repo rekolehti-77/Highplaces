@@ -1,5 +1,5 @@
 // Offline shell + push notifications for Friends in High Places.
-const CACHE = "fihp-v7";
+const CACHE = "fihp-v8";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

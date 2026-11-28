@@ -151,6 +151,8 @@ main { max-width: 680px; margin: 0 auto; }
 .letter-hello { font-size: 1.9rem; font-weight: 800; font-stretch: 112%; }
 .letter-sign { font-family: var(--f-display); font-weight: 600; font-stretch: 112%; font-size: 1.1rem; line-height: 1.3; }
 .letter-sign .sig { display: inline-block; margin-top: 4px; font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 1.7rem; letter-spacing: -.01em; color: var(--accent); }
+.letter-ps { font-size: .95rem; color: var(--scree); border-top: 1px solid var(--line); padding-top: 12px; }
+.letter-ps b { color: var(--granite); }
 .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
 .strip figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
 .strip img { width: 100%; height: auto; aspect-ratio: 4 / 5; max-width: 100%; object-fit: cover; border-radius: 10px; display: block; }
@@ -410,6 +412,7 @@ body.locked { overflow: hidden; }
     <p>So for my 50th, I'd like us to make one more together. A few days in the Alps, one summit at 4,164 metres with the Matterhorn right next door, and one long night in Milan to celebrate that we made it up and back down again.</p>
     <p>You don't need to be a climber, just bring good legs, warm layers and your best stories. Come for the mountain, stay for the company.</p>
     <p class="letter-sign">See you up there,<br><span class="sig">Reko</span></p>
+    <p class="letter-ps"><b>P.S.</b> You are welcome to join and hang around even if you are not interested in the summit push!</p>
     <div class="strip" aria-label="The valley, the summit, the night">
       <figure><img src="images/matterhorn.jpg" alt="The Matterhorn above green meadows at Breuil-Cervinia" loading="lazy" width="1200" height="831"><figcaption>The valley</figcaption></figure>
       <figure><img src="images/rope-team.jpg" alt="Two roped climbers on the Breithorn's snowy summit ridge" loading="lazy" width="1200" height="900"><figcaption>The summit</figcaption></figure>
@@ -480,7 +483,7 @@ body.locked { overflow: hidden; }
       <input id="arrivalInput" maxlength="40" placeholder="e.g. Wed noon, MXP" autocomplete="off">
       <button class="btn sm" type="submit">Save</button>
     </form>
-    <p class="demo-banner">Demo: names, votes, messages and photos in this mock-up are examples.</p>
+    <p class="demo-banner">Preview: the names, votes, messages and photos shown here are examples. Join with your invite link to see the real group.</p>
   </div>
 
   <div class="section" id="installCard">
@@ -545,7 +548,7 @@ body.locked { overflow: hidden; }
         <div class="lift"><span class="alt">~2½ h</span><span>Turin Caselle → Valtournenche</span></div>
         <div class="lift"><span class="alt">~2½ h</span><span>Geneva → Valtournenche via the Mont Blanc tunnel</span></div>
       </div>
-      <p class="small muted">Car-pool board coming in the real version: post your flight, offer or grab a seat.</p>
+      <p class="small muted">Sharing a car? Post your flight in the <a href="#chat" data-goch="logistics">Flights &amp; cars</a> channel to offer or find a seat.</p>
     </div>
   </div>
 
@@ -630,9 +633,10 @@ body.locked { overflow: hidden; }
   </div>
 
   <div class="section">
-    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Rope teams</h2><span class="right chip ghost">Example</span></div>
-    <p class="small muted">Built from the guide poll. Guided ropes take about four people each. Experienced members can form an independent rope if they bring the kit and the know-how.</p>
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Rope teams</h2><span class="right chip ghost">From the guide poll</span></div>
+    <p class="small muted">Guided ropes take about four people each. Experienced members can form an independent rope if they bring the kit and the know-how. Final teams are set with the guides closer to the trip.</p>
     <div class="ropes" id="ropes"></div>
+    <p class="small muted" id="ropeNote" hidden></p>
   </div>
 
   <div class="section">
@@ -732,7 +736,7 @@ body.locked { overflow: hidden; }
     </div>
     <div class="photos" id="photoGrid"></div>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
-    <p class="small muted">In this demo, photos you add stay on your phone until you reload. The real version shares them with everyone.</p>
+    <p class="small muted" id="photoNote">Photos you add are shared with the whole group. Tap × on your own photo to delete it.</p>
   </div>
 </section>
 </main>
@@ -864,6 +868,8 @@ body.locked { overflow: hidden; }
     window.scrollTo({ top: 0 });
   }
   $$("#view-chat .seg [data-go]").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+  // links that open a specific chat channel, e.g. "Flights & cars"
+  document.addEventListener("click", e => { const a = e.target.closest("[data-goch]"); if (a) { curChan = a.dataset.goch; openMsg = null; renderChannels(); renderThread(); } });
   window.addEventListener("hashchange", route);
 
   /* ---------------- home ---------------- */
@@ -967,6 +973,17 @@ body.locked { overflow: hidden; }
       ${m}</svg>`;
   }
   function renderRopes() {
+    if (LIVE) {
+      const by = i => votes.filter(v => v.poll === "guide" && v.value === String(i)).map(v => v.user);
+      const answered = new Set(votes.filter(v => v.poll === "guide").map(v => v.userId));
+      const waiting = people.filter(p => !answered.has(p.id)).map(p => p.name);
+      const groups = [["Want a guide", by(0)], ["Either way", by(1)], ["Independent rope", by(2)]];
+      $("#ropes").innerHTML = groups.map(([t, names]) => `<div class="card rope"><span class="eyebrow">${esc(t)} · ${names.length}</span>${names.length ? `<ol>${names.map(n => `<li>${esc(n)}</li>`).join("")}</ol>` : `<p class="small muted">Nobody yet</p>`}</div>`).join("");
+      const note = $("#ropeNote");
+      note.hidden = !people.length;
+      note.innerHTML = waiting.length ? `Still to answer the <a href="#polls">guide poll</a>: ${waiting.map(esc).join(", ")}.` : "Everyone has answered the guide poll.";
+      return;
+    }
     const ropes = [
       { t: "Rope 1 · guided", who: ["Host", "Anna", "Laura", "Kati"] },
       { t: "Rope 2 · guided", who: ["Sara", "Ben", "Pekka", "Mika"] },
@@ -1252,7 +1269,7 @@ body.locked { overflow: hidden; }
         </div></div>`;
     }).join("");
   }
-  function renderAllPolls() { renderDatePoll(); renderSimple("guide"); renderSimple("milan"); renderHome(); renderDays(); }
+  function renderAllPolls() { renderDatePoll(); renderSimple("guide"); renderSimple("milan"); renderHome(); renderDays(); renderRopes(); }
   async function castVote(poll, option, value) {
     const next = myVote(poll, option) === value ? null : value;
     if (LIVE) {
@@ -1374,7 +1391,7 @@ body.locked { overflow: hidden; }
     finally { btn.disabled = false; }
   });
 
-  async function loadPeople() { people = await api("/api/people"); renderHome(); renderDatePoll(); }
+  async function loadPeople() { people = await api("/api/people"); renderHome(); renderDatePoll(); renderRopes(); }
   async function loadVotes() { votes = await api("/api/polls"); renderAllPolls(); }
   async function loadPhotos() { const [prep, trip] = await Promise.all([api("/api/photos?album=prep"), api("/api/photos?album=trip")]); livePhotos = { prep, trip }; renderPhotos(); }
   async function catchUp() {
@@ -1495,6 +1512,7 @@ body.locked { overflow: hidden; }
 
   /* ---------------- boot ---------------- */
   $("#chatDot").hidden = LIVE || !!store.get("seenChat", false);
+  if (!LIVE) $("#photoNote").textContent = "In this preview, photos you add stay on this phone.";
   const openChan = new URLSearchParams(location.search).get("ch");
   if (openChan && CHANNELS.some(c => c.id === openChan)) { curChan = openChan; history.replaceState(null, "", location.pathname + location.hash); }
   renderHome(); renderDays(); renderActivities(); renderMilestones(); renderProfile(); renderRopes();
