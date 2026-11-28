@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="config.js"></script>
 <!--PWA:END-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -333,6 +334,31 @@ main { max-width: 680px; margin: 0 auto; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px); transform: translate(-50%, 20px); background: var(--granite); color: var(--snow); padding: 10px 16px; border-radius: 10px; font-size: .85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 30; max-width: calc(100% - 32px); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- live mode ---------- */
+.host-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.arrival { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.arrival label { flex-basis: 100%; font-weight: 600; }
+.arrival input, .join-card input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--granite); font: inherit; }
+.arrival input:focus, .join-card input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.announce-opt { color: var(--scree); }
+.notif details summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.notif details summary::-webkit-details-marker { display: none; }
+.mute-list { display: grid; gap: 8px; }
+.msg.announce .bubble { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.photo a { display: block; width: 100%; height: 100%; }
+.photo-del { position: absolute; top: 6px; right: 6px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; border: 0; background: rgba(0,0,0,.55); color: #fff; font-weight: 700; cursor: pointer; }
+.photo-del.confirm { background: var(--danger); }
+.join { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--snow) 70%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.join-card { width: min(420px, 100%); display: grid; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; box-shadow: var(--shadow); }
+.join-card h2 { font-size: 1.6rem; }
+.join-card label { font-weight: 600; font-size: .88rem; margin-top: 4px; }
+.join-err { color: var(--danger); font-size: .88rem; min-height: 1.2em; }
+body.locked { overflow: hidden; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <!--HEAD:END-->
@@ -434,6 +460,11 @@ main { max-width: 680px; margin: 0 auto; }
   <div class="section">
     <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Who's in</h2><span class="right chip ghost" id="headcount"></span></div>
     <div class="people" id="peopleList"></div>
+    <form class="arrival" id="arrivalForm" hidden>
+      <label for="arrivalInput" class="small">When do you arrive?</label>
+      <input id="arrivalInput" maxlength="40" placeholder="e.g. Wed noon, MXP" autocomplete="off">
+      <button class="btn sm" type="submit">Save</button>
+    </form>
     <p class="demo-banner">Demo: names, votes, messages and photos in this mock-up are examples.</p>
   </div>
 
@@ -641,8 +672,10 @@ main { max-width: 680px; margin: 0 auto; }
   </div>
 
   <div id="pane-chat" class="section">
+    <div class="card stack notif" id="notifCard" hidden></div>
     <div class="channels" id="channels" role="group" aria-label="Channels"></div>
     <div class="thread" id="thread"></div>
+    <label class="chk announce-opt" id="announceOpt" for="announceBox" hidden><input type="checkbox" id="announceBox"> Send as announcement: notifies everyone, even if they muted this channel</label>
     <form class="composer" id="composer" autocomplete="off">
       <label class="icon-btn" for="chatPhoto" title="Attach photo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>
@@ -699,6 +732,21 @@ main { max-width: 680px; margin: 0 auto; }
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="join" id="join" hidden role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+  <form class="join-card" id="joinForm" autocomplete="off">
+    <span class="blaze" aria-hidden="true" style="width:40px;height:26px"><i></i><i></i><i></i></span>
+    <h2 id="joinTitle">Join the rope team</h2>
+    <p class="small muted">Enter the invite code from Reko's message and the name your friends know you by.</p>
+    <label for="joinCode">Invite code</label>
+    <input id="joinCode" required maxlength="100" autocapitalize="off" spellcheck="false">
+    <label for="joinName">Your name</label>
+    <input id="joinName" required minlength="2" maxlength="30" autocomplete="nickname">
+    <p class="join-err" id="joinErr" role="alert"></p>
+    <button class="btn primary" id="joinBtn" type="submit">Join</button>
+    <p class="small muted">New phone? Join with the same name and you'll carry on where you left off.</p>
+  </form>
+</div>
+
 <script>
 (() => {
   "use strict";
@@ -709,7 +757,43 @@ main { max-width: 680px; margin: 0 auto; }
     get(k, d) { try { const v = localStorage.getItem("fihp:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("fihp:" + k, JSON.stringify(v)); } catch {} }
   };
-  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 1800); };
+  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200); };
+
+  /* ---------------- live backend (Railway) ----------------
+     config.js sets window.FIHP_CONFIG.api. Empty = demo mode with example data. */
+  const API = String((window.FIHP_CONFIG && window.FIHP_CONFIG.api) || "").replace(/\/+$/, "");
+  const LIVE = !!API;
+  let token = store.get("token", "");
+  let me = null, people = [], votes = [], messages = [], livePhotos = { prep: [], trip: [] }, muted = [];
+  async function api(path, opts = {}) {
+    const headers = { ...(opts.headers || {}) };
+    if (token) headers.Authorization = "Bearer " + token;
+    let body = opts.body;
+    if (body && !(body instanceof Blob) && typeof body !== "string") { body = JSON.stringify(body); headers["Content-Type"] = "application/json"; }
+    let res;
+    try { res = await fetch(API + path, { ...opts, headers, body }); }
+    catch { throw new Error("Can't reach the server. Check your connection and try again."); }
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { token = ""; store.set("token", ""); showJoin(); }
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+    return data;
+  }
+  const photoUrl = id => `${API}/api/photos/${encodeURIComponent(id)}`;
+  // shrink photos on the phone before upload: long edge 1600 px, JPEG
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+      const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.82));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function uploadPhoto(file, albumName, caption = "") {
+    const blob = await shrink(file);
+    return api(`/api/photos?album=${albumName}&caption=${encodeURIComponent(caption)}`, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg" } });
+  }
 
   /* ---------------- demo data ---------------- */
   const COLORS = ["#2C6A88", "#7A4E9E", "#2E7D4F", "#B4562A", "#1F6E6A", "#8E3B5A", "#4A5D8F", "#6B7A2E", "#A23B3B", "#3E6E9A", "#7D5A2E"];
@@ -728,8 +812,17 @@ main { max-width: 680px; margin: 0 auto; }
     B: { yes: ["Host", "Mika", "Jussi", "Pekka"], maybe: ["Anna", "Kati", "Tom"], no: ["Sara", "Laura"] }
   };
   let myVotes = store.get("votes", {});
+  const myVote = (poll, option) => LIVE
+    ? (votes.find(v => v.poll === poll && v.option === option && me && v.userId === me.id) || {}).value
+    : poll === "dates" ? myVotes[option] : simpleVotes[poll] == null ? undefined : String(simpleVotes[poll]);
+  const peopleList = () => LIVE ? people.map(p => ({ n: p.name, note: p.arrival || "", host: p.isHost })) : PEOPLE;
 
   function tally(w) {
+    if (LIVE) {
+      const t = { yes: [], maybe: [], no: [] };
+      votes.filter(v => v.poll === "dates" && v.option === w).forEach(v => t[v.value] && t[v.value].push(v.user));
+      return t;
+    }
     const t = { yes: [...BASE_VOTES[w].yes], maybe: [...BASE_VOTES[w].maybe], no: [...BASE_VOTES[w].no] };
     if (myVotes[w]) t[myVotes[w]].push("You");
     return t;
@@ -750,7 +843,7 @@ main { max-width: 680px; margin: 0 auto; }
       const pane = ROUTES[h] === "chat" && h !== "chat" ? h : "chat";
       ["chat", "polls", "photos"].forEach(p => $("#pane-" + p).hidden = p !== pane);
       $$("#view-chat .seg [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === pane));
-      if (pane === "chat") { $("#chatDot").hidden = true; store.set("seenChat", true); }
+      if (pane === "chat") { if (LIVE) renderChannels(); else { $("#chatDot").hidden = true; store.set("seenChat", true); } }
     }
     window.scrollTo({ top: 0 });
   }
@@ -771,8 +864,14 @@ main { max-width: 680px; margin: 0 auto; }
     $("#topDate").textContent = WEEKS[w].label + " ?";
     const tA = tally("A"), tB = tally("B");
     $("#pollMini").textContent = `9–13 June: ${tA.yes.length} yes · 16–20 June: ${tB.yes.length} yes`;
-    $("#peopleList").innerHTML = PEOPLE.map(p => `<span class="person">${avatar(p.n)}${esc(p.n)} <small>${esc(p.note)}</small></span>`).join("");
-    $("#headcount").textContent = `${PEOPLE.length} of 12 beds`;
+    const list = peopleList();
+    $("#peopleList").innerHTML = list.length
+      ? list.map(p => `<span class="person">${avatar(p.n)}${esc(p.n)}${p.host ? ' <small class="host-tag">host</small>' : ""} <small>${esc(p.note)}</small></span>`).join("")
+      : `<p class="small muted">Nobody has joined yet. Share the invite link.</p>`;
+    $("#headcount").textContent = `${list.length} of 12 beds`;
+    $(".demo-banner").hidden = LIVE;
+    $("#arrivalForm").hidden = !LIVE || !me;
+    if (LIVE && me && document.activeElement !== $("#arrivalInput")) $("#arrivalInput").value = (people.find(p => p.id === me.id) || {}).arrival || "";
   }
 
   /* ---------------- plan ---------------- */
@@ -963,11 +1062,41 @@ main { max-width: 680px; margin: 0 auto; }
   let myMsgs = store.get("msgs", {});
   let curChan = "general";
   let sessionImgs = {};
-  function renderChannels() {
-    const unread = { logistics: 3, gear: 1, milan: 2 };
-    $("#channels").innerHTML = CHANNELS.map(c => `<button type="button" data-ch="${c.id}" aria-pressed="${c.id === curChan}">${esc(c.name)}${unread[c.id] && c.id !== curChan ? `<span class="unread">${unread[c.id]}</span>` : ""}</button>`).join("");
+  let lastSeen = store.get("lastSeen", {});           // live: highest message id read, per channel
+  const chatOpen = () => location.hash === "#chat";
+  function unreadCounts() {
+    if (!LIVE) return { logistics: 3, gear: 1, milan: 2 };
+    const u = {};
+    for (const m of messages) if ((!me || m.userId !== me.id) && m.id > (lastSeen[m.channel] || 0)) u[m.channel] = (u[m.channel] || 0) + 1;
+    return u;
   }
+  function markSeen() {
+    if (!LIVE || !chatOpen()) return;
+    const top = Math.max(0, ...messages.filter(m => m.channel === curChan).map(m => m.id));
+    if (top > (lastSeen[curChan] || 0)) { lastSeen[curChan] = top; store.set("lastSeen", lastSeen); }
+  }
+  function updateBadges() {
+    const u = unreadCounts(), total = Object.values(u).reduce((a, b) => a + b, 0);
+    if (LIVE) $("#chatDot").hidden = total === 0;
+    try { if (LIVE && "setAppBadge" in navigator) total ? navigator.setAppBadge(total) : navigator.clearAppBadge(); } catch {}
+  }
+  function renderChannels() {
+    markSeen();
+    const unread = unreadCounts();
+    $("#channels").innerHTML = CHANNELS.map(c => `<button type="button" data-ch="${c.id}" aria-pressed="${c.id === curChan}">${esc(c.name)}${unread[c.id] && c.id !== curChan ? `<span class="unread">${unread[c.id]}</span>` : ""}</button>`).join("");
+    updateBadges();
+  }
+  const fmtTime = iso => { const d = new Date(iso), now = new Date(); const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; return (now - d < 6 * 864e5 ? WD[d.getDay()] : `${d.getDate()}.${d.getMonth() + 1}.`) + " " + hm; };
   function renderThread() {
+    if (LIVE) {
+      const list = messages.filter(m => m.channel === curChan);
+      $("#thread").innerHTML = list.length ? list.map(x => {
+        const mine = me && x.userId === me.id, who = x.user || "Former member";
+        const img = x.photoId ? `<a href="${photoUrl(x.photoId)}" target="_blank" rel="noopener"><img src="${photoUrl(x.photoId)}" alt="Photo from ${esc(who)}" loading="lazy"></a>` : "";
+        return `<div class="msg${mine ? " me" : ""}${x.announce ? " announce" : ""}">${avatar(who)}<div class="bubble"><div class="who">${x.announce ? "📣 " : ""}${esc(mine ? "You" : who)}<time>${esc(fmtTime(x.at))}</time></div>${x.body ? `<div>${esc(x.body)}</div>` : ""}${img}</div></div>`;
+      }).join("") : `<p class="small muted">No messages in ${esc(CHANNELS.find(c => c.id === curChan).name)} yet. Say hello.</p>`;
+      return;
+    }
     const msgs = [...BASE_MSGS[curChan], ...(myMsgs[curChan] || [])];
     $("#thread").innerHTML = msgs.map((x, i) => {
       const me = x.w === "You";
@@ -977,30 +1106,50 @@ main { max-width: 680px; margin: 0 auto; }
   }
   $("#channels").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; curChan = b.dataset.ch; renderChannels(); renderThread(); });
   const nowStamp = () => { const d = new Date(); return `${WD[d.getDay()]} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  function postMsg(m, img) {
+  const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  function addMessage(m) {
+    if (messages.some(x => x.id === m.id)) return;
+    messages.push(m); messages.sort((a, b) => a.id - b.id);
+    if (m.channel === curChan) { renderThread(); if (chatOpen() && me && m.userId === me.id) scrollDown(); }
+    renderChannels();
+  }
+  async function postMsg(m, img) {
+    if (LIVE) {
+      const announce = !!(me && me.isHost && $("#announceBox").checked);
+      const msg = await api("/api/messages", { method: "POST", body: { channel: curChan, body: m, photoId: img || null, announce } });
+      $("#announceBox").checked = false;
+      addMessage(msg); scrollDown();
+      return;
+    }
     (myMsgs[curChan] = myMsgs[curChan] || []).push({ w: "You", t: nowStamp(), m, img });
     store.set("msgs", myMsgs); renderThread();
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    scrollDown();
   }
-  $("#composer").addEventListener("submit", e => {
+  $("#composer").addEventListener("submit", async e => {
     e.preventDefault(); const v = $("#chatInput").value.trim(); if (!v) return;
-    $("#chatInput").value = ""; autoGrow(); postMsg(v);
+    $("#chatInput").value = ""; autoGrow();
+    try { await postMsg(v); } catch (err) { $("#chatInput").value = v; autoGrow(); toast(err.message); }
   });
   const autoGrow = () => { const t = $("#chatInput"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; };
   $("#chatInput").addEventListener("input", autoGrow);
   $("#chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("#composer").requestSubmit(); } });
-  $("#chatPhoto").addEventListener("change", e => {
-    const f = e.target.files[0]; if (!f) return;
+  $("#chatPhoto").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = "";
+    if (LIVE) {
+      try { toast("Sending photo…"); const p = await uploadPhoto(f, "chat"); await postMsg("", p.id); }
+      catch (err) { toast(err.message); }
+      return;
+    }
     const r = new FileReader();
     r.onload = () => { const k = "i" + Date.now(); sessionImgs[k] = r.result; addPhoto(r.result, "Shared in chat"); postMsg("", k); };
-    r.readAsDataURL(f); e.target.value = "";
+    r.readAsDataURL(f);
   });
 
   /* ---------------- polls ---------------- */
   function renderDatePoll() {
     const lead = leadingWeek();
     const voters = new Set(); ["A", "B"].forEach(w => { const t = tally(w); [...t.yes, ...t.maybe, ...t.no].forEach(n => voters.add(n)); });
-    $("#pollCount").textContent = `${voters.size} of ${PEOPLE.length + 1} have voted`;
+    $("#pollCount").textContent = `${voters.size} of ${LIVE ? people.length : PEOPLE.length + 1} have voted`;
     $("#datePoll").innerHTML = ["A", "B"].map(w => {
       const t = tally(w), n = t.yes.length + t.maybe.length + t.no.length || 1;
       const s = WEEKS[w].start, e = new Date(s); e.setDate(s.getDate() + 4);
@@ -1009,14 +1158,25 @@ main { max-width: 680px; margin: 0 auto; }
         <div class="bar-track" aria-hidden="true"><i class="yes" style="width:${t.yes.length / n * 100}%"></i><i class="maybe" style="width:${t.maybe.length / n * 100}%"></i></div>
         <div class="voters">Yes: ${t.yes.map(esc).join(", ") || "–"}${t.maybe.length ? ` · Maybe: ${t.maybe.map(esc).join(", ")}` : ""}</div>
         <div class="vote-btns" role="group" aria-label="Your answer for ${WEEKS[w].label}">
-          ${["yes", "maybe", "no"].map(v => `<button type="button" data-w="${w}" data-v="${v}" aria-pressed="${myVotes[w] === v}">${v === "yes" ? "Works" : v === "maybe" ? "Maybe" : "Can't"}</button>`).join("")}
+          ${["yes", "maybe", "no"].map(v => `<button type="button" data-w="${w}" data-v="${v}" aria-pressed="${myVote("dates", w) === v}">${v === "yes" ? "Works" : v === "maybe" ? "Maybe" : "Can't"}</button>`).join("")}
         </div></div>`;
     }).join("");
   }
+  function renderAllPolls() { renderDatePoll(); renderSimple("guide"); renderSimple("milan"); renderHome(); renderDays(); }
+  async function castVote(poll, option, value) {
+    const next = myVote(poll, option) === value ? null : value;
+    if (LIVE) {
+      try {
+        await api(`/api/polls/${poll}`, { method: "PUT", body: { option, value: next } });
+        votes = votes.filter(v => !(v.poll === poll && v.option === option && v.userId === me.id));
+        if (next !== null) votes.push({ poll, option, value: next, user: me.name, userId: me.id });
+      } catch (err) { toast(err.message); return; }
+    } else if (poll === "dates") { myVotes[option] = next || undefined; store.set("votes", myVotes); }
+    else { simpleVotes[poll] = next === null ? undefined : +next; store.set("simple", simpleVotes); }
+    renderAllPolls(); toast(next === null ? "Vote removed" : "Vote saved");
+  }
   $("#datePoll").addEventListener("click", e => {
-    const b = e.target.closest("[data-v]"); if (!b) return;
-    myVotes[b.dataset.w] = myVotes[b.dataset.w] === b.dataset.v ? undefined : b.dataset.v;
-    store.set("votes", myVotes); renderDatePoll(); renderHome(); renderDays(); toast("Vote saved");
+    const b = e.target.closest("[data-v]"); if (b) castVote("dates", b.dataset.w, b.dataset.v);
   });
 
   const SIMPLE = {
@@ -1025,14 +1185,16 @@ main { max-width: 680px; margin: 0 auto; }
   };
   let simpleVotes = store.get("simple", {});
   function renderSimple(key) {
-    const p = SIMPLE[key], mine = simpleVotes[key];
-    const counts = p.opts.map(([, c], i) => c + (mine === i ? 1 : 0)), tot = counts.reduce((a, b) => a + b, 0) || 1;
-    $(p.el).innerHTML = p.opts.map(([t], i) => `<button type="button" class="simple-opt" data-k="${key}" data-i="${i}" aria-pressed="${mine === i}"><span>${esc(t)}</span><span class="data small">${counts[i]}</span><span class="bar-track" aria-hidden="true"><i style="width:${counts[i] / tot * 100}%"></i></span></button>`).join("");
+    const p = SIMPLE[key], mine = myVote(key, "");
+    const counts = LIVE
+      ? p.opts.map((_, i) => votes.filter(v => v.poll === key && v.value === String(i)).length)
+      : p.opts.map(([, c], i) => c + (mine === String(i) ? 1 : 0));
+    const names = i => LIVE ? votes.filter(v => v.poll === key && v.value === String(i)).map(v => v.user) : [];
+    const tot = counts.reduce((a, b) => a + b, 0) || 1;
+    $(p.el).innerHTML = p.opts.map(([t], i) => `<button type="button" class="simple-opt" data-k="${key}" data-i="${i}" aria-pressed="${mine === String(i)}"><span>${esc(t)}${names(i).length ? `<span class="voters" style="display:block">${names(i).map(esc).join(", ")}</span>` : ""}</span><span class="data small">${counts[i]}</span><span class="bar-track" aria-hidden="true"><i style="width:${counts[i] / tot * 100}%"></i></span></button>`).join("");
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest(".simple-opt"); if (!b) return;
-    const k = b.dataset.k, i = +b.dataset.i;
-    simpleVotes[k] = simpleVotes[k] === i ? undefined : i; store.set("simple", simpleVotes); renderSimple(k); toast("Vote saved");
+    const b = e.target.closest(".simple-opt"); if (b) castVote(b.dataset.k, "", b.dataset.i);
   });
 
   /* ---------------- photo credits (Wikimedia Commons) ---------------- */
@@ -1066,18 +1228,165 @@ main { max-width: 680px; margin: 0 auto; }
   function addPhoto(src, cap) { added[album].unshift([src, cap]); renderPhotos(); }
   function renderPhotos() {
     $$("#albumSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.album === album));
-    const mine = added[album].map(([src, cap]) => `<div class="photo"><img src="${src}" alt="${esc(cap)}"><span class="cap">${esc(cap)}</span></div>`);
-    const base = PHOTOS[album].map(([cls, cap]) => `<div class="photo ${cls}"><span class="cap">${esc(cap)}<br><span style="opacity:.75">example</span></span></div>`);
-    const empty = album === "trip" && !mine.length ? [`<div class="photo ph-5"><span class="cap">Summit photos land here in June</span></div>`] : [];
+    const mine = LIVE && album !== "inspo"
+      ? livePhotos[album].map(p => `<div class="photo"><a href="${photoUrl(p.id)}" target="_blank" rel="noopener"><img src="${photoUrl(p.id)}" alt="${esc(p.caption || "Photo from " + (p.user || "a friend"))}" loading="lazy"></a><span class="cap">${esc(p.user || "")}${p.caption ? " · " + esc(p.caption) : ""}</span>${me && (p.userId === me.id || me.isHost) ? `<button type="button" class="photo-del" data-del="${esc(p.id)}" aria-label="Delete photo">×</button>` : ""}</div>`)
+      : added[album].map(([src, cap]) => `<div class="photo"><img src="${src}" alt="${esc(cap)}"><span class="cap">${esc(cap)}</span></div>`);
+    const base = LIVE ? [] : PHOTOS[album].map(([cls, cap]) => `<div class="photo ${cls}"><span class="cap">${esc(cap)}<br><span style="opacity:.75">example</span></span></div>`);
+    const empty = album === "trip" && !mine.length ? [`<div class="photo ph-5"><span class="cap">Summit photos land here in June</span></div>`] : album === "prep" && LIVE && !mine.length ? [`<div class="photo ph-3"><span class="cap">Post your training hikes here</span></div>`] : [];
     const inspo = album === "inspo" ? INSPO.map(k => { const c = CREDITS.find(x => x[0] === k); return `<div class="photo"><img src="images/${k}.jpg" alt="${esc(c[1])}" loading="lazy"><span class="cap">${esc(c[1])}</span></div>`; }) : [];
     $("#photoGrid").innerHTML = `<label class="photo add" for="photoInput"><b>+</b>Add photos</label>` + [...mine, ...inspo, ...base, ...empty].join("");
     $("#photoCount").textContent = `${mine.length + base.length + inspo.length} photos`;
   }
   $$("#albumSeg button").forEach(b => b.addEventListener("click", () => { album = b.dataset.album; renderPhotos(); }));
-  $("#photoInput").addEventListener("change", e => {
-    [...e.target.files].forEach(f => { const r = new FileReader(); r.onload = () => addPhoto(r.result, "You · just now"); r.readAsDataURL(f); });
-    e.target.value = ""; toast("Photo added");
+  $("#photoInput").addEventListener("change", async e => {
+    const files = [...e.target.files]; e.target.value = "";
+    if (LIVE) {
+      const target = album === "inspo" ? "trip" : album;
+      if (album === "inspo") { album = "trip"; renderPhotos(); }
+      for (const [i, f] of files.entries()) {
+        try { toast(`Uploading ${i + 1} of ${files.length}…`); const p = await uploadPhoto(f, target); if (!livePhotos[target].some(x => x.id === p.id)) livePhotos[target].unshift(p); renderPhotos(); }
+        catch (err) { toast(err.message); return; }
+      }
+      toast(files.length > 1 ? "Photos shared" : "Photo shared");
+      return;
+    }
+    files.forEach(f => { const r = new FileReader(); r.onload = () => addPhoto(r.result, "You · just now"); r.readAsDataURL(f); });
+    toast("Photo added");
   });
+  $("#photoGrid").addEventListener("click", async e => {
+    const b = e.target.closest("[data-del]"); if (!b) return;
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Delete?"; b.classList.add("confirm"); setTimeout(() => { b.dataset.confirm = ""; b.textContent = "×"; b.classList.remove("confirm"); }, 3000); return; }
+    try { await api(`/api/photos/${encodeURIComponent(b.dataset.del)}`, { method: "DELETE" }); removePhoto(b.dataset.del); toast("Photo deleted"); }
+    catch (err) { toast(err.message); }
+  });
+  function removePhoto(id) { for (const k of Object.keys(livePhotos)) livePhotos[k] = livePhotos[k].filter(p => p.id !== id); renderPhotos(); }
+
+  /* ---------------- live mode: join, sync, notifications ---------------- */
+  function showJoin() {
+    if (!LIVE) return;
+    const code = new URLSearchParams(location.search).get("join");
+    if (code && !$("#joinCode").value) $("#joinCode").value = code;
+    $("#join").hidden = false;
+    document.body.classList.add("locked");
+    setTimeout(() => ($("#joinCode").value ? $("#joinName") : $("#joinCode")).focus(), 50);
+  }
+  function hideJoin() { $("#join").hidden = true; document.body.classList.remove("locked"); }
+  $("#joinForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("#joinBtn"); btn.disabled = true; $("#joinErr").textContent = "";
+    try {
+      const r = await api("/api/join", { method: "POST", body: { code: $("#joinCode").value.trim(), name: $("#joinName").value.trim() } });
+      token = r.token; store.set("token", token);
+      history.replaceState(null, "", location.pathname + (location.hash || "#home"));
+      await startLive();
+      toast(`Welcome, ${r.user.name}!`);
+    } catch (err) { $("#joinErr").textContent = err.message; }
+    finally { btn.disabled = false; }
+  });
+
+  async function loadPeople() { people = await api("/api/people"); renderHome(); renderDatePoll(); }
+  async function loadVotes() { votes = await api("/api/polls"); renderAllPolls(); }
+  async function loadPhotos() { const [prep, trip] = await Promise.all([api("/api/photos?album=prep"), api("/api/photos?album=trip")]); livePhotos = { prep, trip }; renderPhotos(); }
+  async function catchUp() {
+    const after = messages.reduce((a, m) => Math.max(a, m.id), 0);
+    const list = await api("/api/messages?after=" + after);
+    list.forEach(m => { if (!messages.some(x => x.id === m.id)) messages.push(m); });
+    messages.sort((a, b) => a.id - b.id); renderThread(); renderChannels();
+    await Promise.all([loadVotes(), loadPeople(), loadPhotos()]);
+  }
+  let es = null;
+  function connectStream() {
+    if (es) es.close();
+    es = new EventSource(`${API}/api/stream?t=${encodeURIComponent(token)}`);
+    let opened = false;
+    es.addEventListener("open", () => { if (opened) catchUp().catch(() => {}); opened = true; });
+    es.addEventListener("message", e => addMessage(JSON.parse(e.data)));
+    es.addEventListener("message-deleted", e => { const { id } = JSON.parse(e.data); messages = messages.filter(m => m.id !== id); renderThread(); renderChannels(); });
+    es.addEventListener("votes", () => loadVotes().catch(() => {}));
+    es.addEventListener("people", () => loadPeople().catch(() => {}));
+    es.addEventListener("photo", e => { const p = JSON.parse(e.data); if (livePhotos[p.album] && !livePhotos[p.album].some(x => x.id === p.id)) { livePhotos[p.album].unshift(p); renderPhotos(); } });
+    es.addEventListener("photo-deleted", e => removePhoto(JSON.parse(e.data).id));
+    es.addEventListener("error", () => { if (es.readyState === 2) setTimeout(() => api("/api/me").then(connectStream).catch(() => {}), 5000); });
+  }
+  // phones pause background connections: catch up when the app comes back to the front
+  document.addEventListener("visibilitychange", () => { if (LIVE && token && me && document.visibilityState === "visible") { catchUp().catch(() => {}); if (!es || es.readyState === 2) connectStream(); } });
+
+  async function startLive() {
+    hideJoin();
+    try {
+      const [meR, ppl, msgs, vts] = await Promise.all([api("/api/me"), api("/api/people"), api("/api/messages"), api("/api/polls")]);
+      me = meR.user; muted = meR.muted || []; people = ppl; messages = msgs; votes = vts;
+      $("#announceOpt").hidden = !me.isHost;
+      renderAllPolls(); renderChannels(); renderThread(); renderNotif();
+      await loadPhotos();
+      connectStream();
+    } catch (err) { if (token) toast(err.message); }
+  }
+
+  $("#arrivalForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    try { await api("/api/me", { method: "PATCH", body: { arrival: $("#arrivalInput").value.trim() } }); await loadPeople(); toast("Arrival saved"); $("#arrivalInput").blur(); }
+    catch (err) { toast(err.message); }
+  });
+
+  /* notifications (Web Push) */
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const b64ToU8 = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function currentSub() { try { const reg = await navigator.serviceWorker.getRegistration(); return reg && await reg.pushManager.getSubscription(); } catch { return null; } }
+  async function renderNotif() {
+    const card = $("#notifCard");
+    card.hidden = !LIVE || !me;
+    if (card.hidden) return;
+    const mutes = `<div class="mute-list"><span class="small muted">Notify me about</span>${CHANNELS.map(c => `<label class="chk" for="mute-${c.id}"><input type="checkbox" id="mute-${c.id}" data-mute="${c.id}" ${muted.includes(c.id) ? "" : "checked"}> ${esc(c.name)}</label>`).join("")}<span class="small muted">Announcements always come through.</span></div>`;
+    let html;
+    if (!pushSupported()) {
+      html = isIOS && !isStandalone()
+        ? `<h3>Get notifications on your iPhone</h3><p class="small muted">First add this app to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open it from the new icon and come back here.</p>`
+        : `<h3>Notifications</h3><p class="small muted">This browser can't show notifications. Try Chrome on Android, or Safari on iPhone after adding the app to your Home Screen.</p>`;
+    } else if (Notification.permission === "denied") {
+      html = `<h3>Notifications are blocked</h3><p class="small muted">Allow notifications for this app in your phone's settings, then reopen it.</p>`;
+    } else if (Notification.permission === "granted" && await currentSub()) {
+      html = `<details><summary><span class="chip ok">Notifications on</span><span class="small muted">Settings</span></summary><div class="stack" style="margin-top:10px">${mutes}<div class="row"><button type="button" class="btn sm" id="pushTest">Send me a test</button><button type="button" class="btn sm" id="pushOff">Turn off on this phone</button></div></div></details>`;
+    } else {
+      html = `<h3>Turn on notifications</h3><p class="small muted">Get a ping on this phone when someone posts or Reko sends an announcement. You can mute channels later.</p><div class="row"><button type="button" class="btn primary sm" id="pushOn">Turn on notifications</button></div>`;
+    }
+    card.innerHTML = html;
+  }
+  async function enablePush() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast("Notifications weren't allowed."); return renderNotif(); }
+      const reg = await navigator.serviceWorker.ready;
+      const { key } = await api("/api/push/key");
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+      await api("/api/push/subscribe", { method: "POST", body: sub.toJSON() });
+      toast("Notifications are on");
+    } catch (err) {
+      const fromBrowser = err && (err.name === "NotAllowedError" || err.name === "AbortError" || err.name === "InvalidStateError" || /registration|push service/i.test(err.message || ""));
+      toast(fromBrowser ? "Your phone couldn't set up notifications. Check your connection and try again." : (err.message || "Couldn't turn on notifications."));
+    }
+    renderNotif();
+  }
+  $("#notifCard").addEventListener("click", async e => {
+    if (e.target.id === "pushOn") enablePush();
+    if (e.target.id === "pushTest") { try { await api("/api/push/test", { method: "POST" }); toast("Test sent. It should arrive in a few seconds."); } catch (err) { toast(err.message); } }
+    if (e.target.id === "pushOff") {
+      const sub = await currentSub();
+      if (sub) { await api("/api/push/unsubscribe", { method: "POST", body: { endpoint: sub.endpoint } }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+      toast("Notifications are off on this phone"); renderNotif();
+    }
+  });
+  $("#notifCard").addEventListener("change", async e => {
+    const c = e.target.dataset.mute; if (!c) return;
+    const next = e.target.checked ? muted.filter(x => x !== c) : [...new Set([...muted, c])];
+    try { const r = await api("/api/me", { method: "PATCH", body: { muted: next } }); muted = r.muted; toast(e.target.checked ? "Channel unmuted" : "Channel muted"); }
+    catch (err) { e.target.checked = !e.target.checked; toast(err.message); }
+  });
+  // a tap on a notification while the app is open
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "open" && e.data.channel) { curChan = e.data.channel; location.hash = "chat"; renderChannels(); renderThread(); } });
 
   /* ---------------- install (PWA) ---------------- */
   let deferred = null;
@@ -1091,11 +1400,14 @@ main { max-width: 680px; margin: 0 auto; }
   /*SW:END*/
 
   /* ---------------- boot ---------------- */
-  $("#chatDot").hidden = !!store.get("seenChat", false);
+  $("#chatDot").hidden = LIVE || !!store.get("seenChat", false);
+  const openChan = new URLSearchParams(location.search).get("ch");
+  if (openChan && CHANNELS.some(c => c.id === openChan)) { curChan = openChan; history.replaceState(null, "", location.pathname + location.hash); }
   renderHome(); renderDays(); renderActivities(); renderMilestones(); renderProfile(); renderRopes();
   renderPhases(); renderGear(); renderChannels(); renderThread(); renderDatePoll();
   renderSimple("guide"); renderSimple("milan"); renderPhotos();
   route();
+  if (LIVE) { if (token) startLive(); else { $("#thread").innerHTML = ""; showJoin(); } }
 })();
 </script>
 <!--BODY:END-->

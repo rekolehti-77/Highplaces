@@ -40,14 +40,59 @@ Then open <http://localhost:8000>.
 
 The repository is public, so the site is public too: anyone with the link can read it.
 
-## Making it real (next steps)
+## Live mode: shared chat, polls, photos and notifications
 
-1. **Shared backend** for chat, polls and photos: Supabase or Firebase (auth by magic link, Postgres/Firestore
-   for messages and votes, storage bucket for photos). Both have free tiers that easily fit 12 people.
-2. **Push notifications** via Web Push so new messages ping people's phones (works on Android and on iOS 16.4+
-   once the app is added to the home screen).
-3. **Invite-only access**: a single invite link plus a name picker is probably enough for a friends' trip.
-4. Car-pool board, cost split, and a live weather/conditions card for summit week.
+The app runs in **demo mode** (example data, nothing shared) while `config.js` has an empty `api`.
+Point it at the server in [`server/`](server/) and it switches to **live mode**:
+
+- invite-only: friends open `https://rekolehti-77.github.io/Highplaces/?join=<INVITE_CODE>` and pick a name
+- shared chat with five channels, photos in chat, live updates without reloading
+- shared polls (week, guide, Milan night) and photo albums (Training, The trip)
+- everyone can post their arrival time on Basecamp
+- push notifications (Android, and iPhone once the app is on the Home Screen), mutable per channel
+- the host can send **announcements** that reach everyone, even people who muted the channel
+
+### Deploy the server on Railway (about 5 minutes)
+
+1. **New Project → Deploy from GitHub repo →** `rekolehti-77/Highplaces`.
+2. In the new service, open **Settings**:
+   - **Source → Root Directory:** `/server`
+   - **Source → Branch:** `claude/eager-meitner-s89c0r`
+   - **Watch Paths:** `/server/**` (so page-only changes don't redeploy the server)
+3. In the project, **+ Create → Database → PostgreSQL**.
+4. In the service, open **Variables** and add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (Railway fills it in from the database) |
+   | `INVITE_CODE` | a code your friends will use, e.g. `breithorn-2027` |
+   | `HOST_CODE` | a different, private code only you use; joining with it makes you host |
+
+5. **Settings → Networking → Generate Domain.** You get an address like `https://fihp-server-production.up.railway.app`.
+6. Put that address in `config.js` (`api: "https://…"`), push, and the site switches to live mode.
+7. Join yourself first with `?join=<HOST_CODE>` and your name, then share the `?join=<INVITE_CODE>` link.
+
+The server creates its own tables and its notification signing keys (VAPID) in the database on first start,
+so there are no keys to generate or paste. Health check: `GET /healthz`.
+
+Optional variables: `APP_URL` (default `https://rekolehti-77.github.io/Highplaces/`),
+`ALLOWED_ORIGINS` (comma-separated, default is the APP_URL origin).
+
+### Run everything locally
+
+```bash
+cd server && npm install
+```
+
+```bash
+DATABASE_URL=postgres://user:pass@localhost:5432/fihp INVITE_CODE=test HOST_CODE=host ALLOWED_ORIGINS=http://localhost:8000 npm start
+```
+
+Then set `api: "http://localhost:8080"` in `config.js` and serve the site with `python3 -m http.server 8000`.
+
+### Ideas for later
+
+Car-pool board, cost split, reactions in chat, a live weather/conditions card for summit week.
 
 ## Photo credits
 
