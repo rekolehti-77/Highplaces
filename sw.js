@@ -1,5 +1,5 @@
 // Minimal offline shell: cache the app files, serve them cache-first, refresh in the background.
-const CACHE = "fihp-v3";
+const CACHE = "fihp-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

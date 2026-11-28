@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#C8102E"/>
-  <rect x="0" y="196" width="512" height="120" fill="#FFFFFF" opacity=".14"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A4FAE"/>
+      <stop offset="1" stop-color="#2A6FD6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
   <polygon points="40,392 140,262 186,300 256,190 306,250 342,214 472,392" fill="#FFFFFF"/>
-  <polygon points="256,190 306,250 342,214 360,238 318,262 286,246 256,276 226,250 186,300 166,284 230,226" fill="#F3D5D9"/>
+  <polygon points="256,190 306,250 342,214 360,238 318,262 286,246 256,276 226,250 186,300 166,284 230,226" fill="#D3E3FA"/>
   <text x="256" y="150" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="112" fill="#FFFFFF" letter-spacing="-4">50</text>
 </svg>
