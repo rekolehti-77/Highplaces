@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--HEAD:START-->
+<title>Friends in High Places</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--PWA:START-->
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="High Places">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!--PWA:END-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800;125,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: mobile-first app shell. Sticky wordmark bar on top, five-tab bar at the bottom,
+   one scrolling column (max 680px) in between. CAI trail-blaze stripes (red/white/red) mark sections. */
+:root {
+  --snow: #F2F5F7;      /* page ground: cold, slightly blue white */
+  --paper: #FFFFFF;     /* raised surfaces */
+  --granite: #18232B;   /* text */
+  --scree: #5A6A75;     /* secondary text */
+  --line: #D6DFE5;      /* hairlines */
+  --ice: #DCEAF1;       /* glacier tint for fills */
+  --glacier: #2C6A88;   /* data / info colour */
+  --rooster: #C8102E;   /* Coq Rouge red = CAI trail-marker red, the one accent */
+  --rooster-ink: #FFFFFF;
+  --ok: #2E7D4F;
+  --warn: #A86A12;
+  --shadow: 0 1px 2px rgba(24,35,43,.06), 0 6px 18px rgba(24,35,43,.06);
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 14px;
+  --nav-h: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --snow: #0E151B; --paper: #16212A; --granite: #E4ECF1; --scree: #93A5B1; --line: #263642;
+    --ice: #1A3240; --glacier: #7FBAD8; --rooster: #FF5A64; --rooster-ink: #1A0306;
+    --ok: #5FC08A; --warn: #E2A94A; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --snow: #0E151B; --paper: #16212A; --granite: #E4ECF1; --scree: #93A5B1; --line: #263642;
+  --ice: #1A3240; --glacier: #7FBAD8; --rooster: #FF5A64; --rooster-ink: #1A0306;
+  --ok: #5FC08A; --warn: #E2A94A; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--snow); color: var(--granite);
+  font: 15px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--snow); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+a { color: var(--glacier); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--rooster); outline-offset: 2px; border-radius: 6px; }
+
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h2 { font-size: 1.55rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; }
+h3 { font-size: 1.05rem; font-weight: 600; font-stretch: 112%; }
+p { margin: 0; }
+.muted { color: var(--scree); }
+.small { font-size: .85rem; }
+.data { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--scree); }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--snow) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.wordmark { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 1.05rem; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; }
+.wordmark span { color: var(--rooster); }
+.blaze { display: inline-grid; grid-template-rows: 1fr 1fr 1fr; width: 22px; height: 16px; border-radius: 2px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px var(--line); }
+.blaze i { display: block; background: var(--rooster); }
+.blaze i:nth-child(2) { background: #FFFFFF; }
+.topbar .spacer { flex: 1; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: .78rem; font-weight: 600; background: var(--ice); color: var(--granite); white-space: nowrap;
+}
+.chip.red { background: var(--rooster); color: var(--rooster-ink); }
+.chip.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.chip.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.chip.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--scree); }
+
+main { max-width: 680px; margin: 0 auto; }
+.view { display: grid; gap: 28px; padding-top: 20px; }
+.section { display: grid; gap: 14px; min-width: 0; }
+.section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.section-head .blaze { width: 18px; height: 12px; align-self: center; }
+.section-head .right { margin-left: auto; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.card.raised { box-shadow: var(--shadow); }
+.stack { display: grid; gap: 10px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .grid-2.stack-sm { grid-template-columns: 1fr; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--paper); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--granite);
+}
+.btn:hover { border-color: var(--scree); }
+.btn.primary { background: var(--rooster); border-color: var(--rooster); color: var(--rooster-ink); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.sm { min-height: 32px; padding: 4px 12px; font-size: .85rem; border-radius: 8px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #8EC3DE 0%, #CFE6F1 58%, #EEF6FA 100%); color: #10202A; min-height: 280px; display: grid; }
+.hero svg { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; display: block; }
+.hero-text { position: relative; padding: 20px 18px 0; display: grid; gap: 6px; align-content: start; }
+.hero-text .eyebrow { color: #24485A; }
+.hero h1 { font-weight: 900; font-stretch: 125%; font-size: clamp(2rem, 9vw, 3.1rem); line-height: .92; text-transform: uppercase; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: #C8102E; }
+.hero .sub { font-weight: 500; max-width: 30ch; }
+.alt-tag { position: absolute; font: 600 .7rem/1 var(--f-data); color: #10202A; background: rgba(255,255,255,.75); padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
+
+.countdown { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 2px; }
+.stat b { font: 600 1.5rem/1.1 var(--f-data); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .78rem; color: var(--scree); }
+
+.notice { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.notice .pin { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--rooster); color: var(--rooster-ink); font: 700 .9rem var(--f-display); }
+.notice .pin.blue { background: var(--glacier); color: var(--paper); }
+
+.people { display: flex; flex-wrap: wrap; gap: 8px; }
+.person { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-size: .85rem; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 .75rem var(--f-body); color: #fff; flex: none; }
+.person small { color: var(--scree); }
+
+.demo-banner { font-size: .8rem; color: var(--scree); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; }
+
+/* ---------- segmented control ---------- */
+.seg { display: inline-flex; background: var(--ice); border-radius: 10px; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: .85rem; cursor: pointer; white-space: nowrap; color: var(--scree); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--granite); box-shadow: var(--shadow); }
+
+/* ---------- itinerary ---------- */
+.days { display: grid; gap: 0; position: relative; }
+.day { display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding-bottom: 18px; position: relative; }
+.day::before { content: ""; position: absolute; left: 27px; top: 50px; bottom: 0; width: 2px; background: var(--line); }
+.day:last-child::before { display: none; }
+.day-date { width: 56px; height: 56px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); display: grid; place-content: center; text-align: center; line-height: 1.05; position: relative; z-index: 1; }
+.day-date b { font: 600 1.25rem var(--f-data); }
+.day-date span { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--scree); }
+.day.key .day-date { background: var(--rooster); border-color: var(--rooster); color: var(--rooster-ink); }
+.day.key .day-date span { color: inherit; opacity: .85; }
+.day-body { display: grid; gap: 8px; min-width: 0; padding-top: 2px; }
+.day-body ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.milestones { display: grid; gap: 8px; }
+.ms { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.ms .when { font: 600 .8rem var(--f-data); color: var(--scree); }
+.ms.done { opacity: .7; }
+.ms.done .what { text-decoration: line-through; text-decoration-color: var(--scree); }
+.ms.now { border-color: var(--rooster); box-shadow: inset 3px 0 0 var(--rooster); }
+@media (max-width: 420px) { .ms { grid-template-columns: 60px 1fr; } .ms .chip { grid-column: 2; justify-self: start; } }
+
+.activity { display: grid; gap: 6px; }
+.activity .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; color: var(--scree); }
+.activity .meta b { font-family: var(--f-data); font-weight: 600; color: var(--granite); }
+
+/* ---------- climb ---------- */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.facts > div { background: var(--paper); padding: 12px 14px; display: grid; gap: 2px; }
+.facts b { font: 600 1.15rem var(--f-data); font-variant-numeric: tabular-nums; }
+.facts span { font-size: .75rem; color: var(--scree); }
+.chart-wrap { overflow-x: auto; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+.lifts { display: grid; gap: 0; }
+.lift { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.lift:last-child { border-bottom: 0; }
+.lift .alt { font: 600 .9rem var(--f-data); text-align: right; }
+.schedule { display: grid; gap: 0; }
+.slot { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.slot:last-child { border-bottom: 0; }
+.slot time { font: 600 .9rem var(--f-data); color: var(--glacier); }
+.slot.hard time { color: var(--rooster); }
+.ropes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+@media (max-width: 480px) { .ropes { grid-template-columns: 1fr; } }
+.rope { display: grid; gap: 6px; }
+.rope ol { margin: 0; padding-left: 20px; font-size: .9rem; }
+
+/* ---------- prep ---------- */
+.phases { display: grid; gap: 10px; }
+.phase { display: grid; grid-template-columns: 6px 1fr; gap: 12px; }
+.phase .bar { border-radius: 3px; background: var(--ice); position: relative; overflow: hidden; }
+.phase .bar i { position: absolute; inset: 0 0 auto 0; background: var(--glacier); }
+.phase.current .bar i { background: var(--rooster); }
+.progress { height: 8px; border-radius: 4px; background: var(--ice); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--ok); border-radius: 4px; transition: width .25s; }
+.gear-group { display: grid; gap: 0; }
+.gear-group summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.gear-group summary::-webkit-details-marker { display: none; }
+.gear-group summary::after { content: "+"; margin-left: auto; font: 600 1.1rem var(--f-data); color: var(--scree); }
+.gear-group[open] summary::after { content: "–"; }
+.gear-list { display: grid; gap: 0; margin-top: 8px; }
+.gear { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.gear input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ok); }
+.gear .name { font-weight: 500; }
+.gear .note { display: block; font-size: .8rem; color: var(--scree); }
+.gear input:checked + span .name { text-decoration: line-through; text-decoration-color: var(--scree); color: var(--scree); }
+
+/* ---------- chat ---------- */
+.channels { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.channels button { flex: none; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 12px; font-size: .85rem; font-weight: 600; cursor: pointer; color: var(--scree); }
+.channels button[aria-pressed="true"] { background: var(--granite); border-color: var(--granite); color: var(--snow); }
+.channels .unread { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--rooster); color: var(--rooster-ink); font-size: .7rem; line-height: 18px; text-align: center; }
+.thread { display: grid; gap: 12px; }
+.msg { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
+.msg .avatar { width: 32px; height: 32px; }
+.bubble { background: var(--paper); border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; padding: 8px 12px; min-width: 0; overflow-wrap: anywhere; }
+.bubble .who { font-weight: 700; font-size: .82rem; display: flex; gap: 8px; align-items: baseline; }
+.bubble .who time { font: 500 .72rem var(--f-data); color: var(--scree); }
+.msg.me { grid-template-columns: 1fr; justify-items: end; }
+.msg.me .avatar { display: none; }
+.msg.me .bubble { background: var(--rooster); border-color: var(--rooster); color: var(--rooster-ink); border-radius: 14px 4px 14px 14px; max-width: 85%; }
+.msg.me .bubble .who time { color: inherit; opacity: .8; }
+.msg .bubble img { display: block; margin-top: 6px; border-radius: 10px; max-height: 220px; }
+.reactions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.reactions span { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: var(--ice); color: var(--granite); }
+.composer { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px); display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: end; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 6px; box-shadow: var(--shadow); }
+.composer textarea { border: 0; resize: none; background: transparent; font: inherit; padding: 8px 4px; min-height: 40px; max-height: 120px; color: var(--granite); outline: none; }
+.icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--ice); display: grid; place-items: center; cursor: pointer; color: var(--granite); }
+.icon-btn.send { background: var(--rooster); color: var(--rooster-ink); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+.poll { display: grid; gap: 12px; }
+.option { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.option.leading { border-color: var(--rooster); }
+.option-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.option-top h3 { font-size: 1.1rem; }
+.bar-track { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--ice); }
+.bar-track i { display: block; height: 100%; }
+.bar-track .yes { background: var(--ok); }
+.bar-track .maybe { background: var(--warn); opacity: .8; }
+.vote-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.vote-btns button { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 5px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--granite); }
+.vote-btns button[aria-pressed="true"][data-v="yes"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.vote-btns button[aria-pressed="true"][data-v="maybe"] { background: var(--warn); border-color: var(--warn); color: #fff; }
+.vote-btns button[aria-pressed="true"][data-v="no"] { background: var(--scree); border-color: var(--scree); color: var(--paper); }
+.voters { font-size: .8rem; color: var(--scree); }
+.simple-opt { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; text-align: left; width: 100%; }
+.simple-opt[aria-pressed="true"] { border-color: var(--rooster); box-shadow: inset 0 0 0 1px var(--rooster); }
+.simple-opt .bar-track { grid-column: 1 / -1; height: 6px; }
+.simple-opt .bar-track i { background: var(--glacier); }
+
+.photos { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+.photo { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--ice); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .cap { position: absolute; inset: auto 0 0 0; padding: 18px 8px 6px; font-size: .7rem; font-weight: 600; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); line-height: 1.25; }
+.photo.add { display: grid; place-content: center; text-align: center; gap: 4px; border: 2px dashed var(--line); background: transparent; color: var(--scree); cursor: pointer; font-size: .8rem; font-weight: 600; }
+.photo.add b { font: 600 1.6rem var(--f-data); color: var(--rooster); }
+.ph-1 { background: linear-gradient(160deg, #7FB3CF, #E9F3F8 60%, #9BB0BC); }
+.ph-2 { background: linear-gradient(200deg, #2D4757, #6E8FA3 55%, #D7E6EE); }
+.ph-3 { background: linear-gradient(140deg, #4E6B3A, #9CB57A 60%, #E3EBD3); }
+.ph-4 { background: linear-gradient(180deg, #FFB38A, #E9718A 50%, #3C3157); }
+.ph-5 { background: linear-gradient(170deg, #1C2A44, #3D5A80 60%, #98C1D9); }
+.ph-6 { background: linear-gradient(150deg, #8A5A44, #D9A679 55%, #F3E3CF); }
+
+/* ---------- bottom nav ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+}
+.tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 680px; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tabbar a { display: grid; justify-items: center; gap: 2px; padding: 6px 0; text-decoration: none; color: var(--scree); font-size: .7rem; font-weight: 600; position: relative; border-radius: 10px; }
+.tabbar svg { width: 24px; height: 24px; }
+.tabbar a[aria-current="page"] { color: var(--rooster); }
+.tabbar .dot { position: absolute; top: 4px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--rooster); box-shadow: 0 0 0 2px var(--paper); }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px); transform: translate(-50%, 20px); background: var(--granite); color: var(--snow); padding: 10px 16px; border-radius: 10px; font-size: .85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 30; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<!--HEAD:END-->
+</head>
+<body>
+<!--BODY:START-->
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="wordmark">Friends in <span>high</span> places</span>
+    <span class="spacer"></span>
+    <span class="chip red" id="topDate">June 2027</span>
+  </div>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view" id="view-home" aria-label="Basecamp">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">A 50th birthday at 4,164 m</span>
+      <h1>Friends in <em>high</em> places</h1>
+      <p class="sub">Five days in Valtournenche, one summit together, one very late night in Milan.</p>
+    </div>
+    <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <polygon points="0,170 0,98 40,80 70,88 110,62 150,72 170,60 205,48 240,58 262,52 300,70 340,64 400,86 400,170" fill="#F7FBFD"/>
+      <polygon points="110,62 150,72 170,60 205,48 240,58 262,52 252,76 220,70 190,80 160,84 130,78" fill="#E3EEF4"/>
+      <polygon points="0,170 0,128 60,112 120,124 180,104 240,118 300,100 360,114 400,106 400,170" fill="#B9D2DF"/>
+      <polygon points="0,170 0,146 80,134 150,148 230,132 310,146 400,136 400,170" fill="#7E9EAF"/>
+    </svg>
+    <span class="alt-tag" style="left:47%;top:58%">Breithorn W 4,164</span>
+    <span class="alt-tag" style="left:6%;bottom:10px">Plateau Rosa 3,480</span>
+  </div>
+
+  <div class="section">
+    <div class="countdown" id="countdown"></div>
+    <p class="small muted" id="countdownNote"></p>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Pinned</h2></div>
+    <div class="card notice raised">
+      <div class="pin">!</div>
+      <div class="stack">
+        <h3>Which week works? Vote by 20 December</h3>
+        <p class="muted small">Wed 9 – Sun 13 June or Wed 16 – Sun 20 June. The cabin gets booked the week after the poll closes.</p>
+        <div class="row"><a class="btn primary sm" href="#polls">Vote now</a><span class="small muted" id="pollMini"></span></div>
+      </div>
+    </div>
+    <div class="card notice">
+      <div class="pin blue">i</div>
+      <div class="stack">
+        <h3>Guide or no guide?</h3>
+        <p class="muted small">The Breithorn is a glacier climb. We'll hire certified guides for anyone who wants one, roughly one guide per rope of four. Tell us in the poll.</p>
+        <div class="row"><a class="btn sm" href="#climb">About the climb</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>The plan in one look</h2></div>
+    <div class="grid-2 stack-sm">
+      <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <span class="eyebrow">Wed – Thu</span>
+        <h3 style="margin-top:4px">Acclimatise &amp; explore</h3>
+        <p class="small muted">Lakes, gorges, the lift to 3,480 m, maybe lunch in Zermatt.</p>
+      </a>
+      <a class="card" href="#climb" style="text-decoration:none;color:inherit">
+        <span class="eyebrow">Fri (Sat backup)</span>
+        <h3 style="margin-top:4px">Summit day</h3>
+        <p class="small muted">Breithorn West, 4,164 m. Roped up, crampons on.</p>
+      </a>
+      <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <span class="eyebrow">Saturday</span>
+        <h3 style="margin-top:4px">Transfer to Milan</h3>
+        <p class="small muted">About 2½ h by car. Dinner, clubbing, hotel downtown.</p>
+      </a>
+      <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <span class="eyebrow">Sunday</span>
+        <h3 style="margin-top:4px">Fly home</h3>
+        <p class="small muted">From Malpensa, Linate or Bergamo.</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Who's in</h2><span class="right chip ghost" id="headcount"></span></div>
+    <div class="people" id="peopleList"></div>
+    <p class="demo-banner">Demo: names, votes, messages and photos in this mock-up are examples.</p>
+  </div>
+
+  <div class="section" id="installCard">
+    <div class="card stack">
+      <h3>Put it on your home screen</h3>
+      <p class="small muted" id="installText">On iPhone: open in Safari, tap Share, then <b>Add to Home Screen</b>. On Android: open in Chrome, tap the ⋮ menu, then <b>Install app</b>. It then opens full-screen like any other app, no WhatsApp needed.</p>
+      <div class="row"><button class="btn primary sm" id="installBtn" hidden>Install app</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="view" id="view-plan" aria-label="Plan" hidden>
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Day by day</h2></div>
+    <div class="row">
+      <span class="small muted">Show dates for</span>
+      <div class="seg" role="group" aria-label="Week option" id="weekSeg">
+        <button type="button" data-week="A">9–13 June</button>
+        <button type="button" data-week="B">16–20 June</button>
+      </div>
+    </div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Basecamp</h2></div>
+    <div class="card raised stack">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <span class="eyebrow">Shortlisted cabin</span>
+          <h3 style="font-size:1.25rem;margin-top:2px">Chalet Le Du Coq Rouge</h3>
+          <p class="small muted">Valtournenche, Aosta Valley · <span class="data">1,524 m</span></p>
+        </div>
+        <span class="chip warn">Not booked yet</span>
+      </div>
+      <div class="facts">
+        <div><b>5</b><span>bedrooms (per listing)</span></div>
+        <div><b>10</b><span>sleeps (we're 10–12)</span></div>
+        <div><b>16:00</b><span>check-in</span></div>
+        <div><b>10:00</b><span>check-out</span></div>
+      </div>
+      <p class="small">Kitchen, fireplace, washing machine, Wi-Fi. About a 10–15 minute drive up the valley to the Breuil-Cervinia lifts. Arrive any day you like; your bed is waiting.</p>
+      <p class="small muted">Open question: listings say it sleeps 10. If we end up 12, we need extra beds or a second small apartment nearby.</p>
+      <div class="row">
+        <a class="btn sm" href="https://www.expedia.com/Valtournenche-Hotels-Chalet-Le-Du-Coq-Rouge-With-Mountain-View.h107416516.Hotel-Information" target="_blank" rel="noopener">Photos on listing ↗</a>
+        <a class="btn sm" href="https://www.vrbo.com/5306073ha" target="_blank" rel="noopener">Vrbo ↗</a>
+      </div>
+    </div>
+    <div class="card stack">
+      <h3>Getting there</h3>
+      <div class="lifts">
+        <div class="lift"><span class="alt">~2 h</span><span>Milan Malpensa → Valtournenche by rental car (A26 / A5, exit Châtillon)</span></div>
+        <div class="lift"><span class="alt">~2½ h</span><span>Turin Caselle → Valtournenche</span></div>
+        <div class="lift"><span class="alt">~2½ h</span><span>Geneva → Valtournenche via the Mont Blanc tunnel</span></div>
+      </div>
+      <p class="small muted">Car-pool board coming in the real version: post your flight, offer or grab a seat.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Acclimatisation ideas</h2><span class="right small muted">Wed &amp; Thu</span></div>
+    <p class="small muted">Sleeping at 1,500 m and spending the day higher is the cheapest insurance for summit day. Pick and mix; we can split into groups.</p>
+    <div class="stack" id="activities"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Planning timeline</h2></div>
+    <div class="milestones" id="milestones"></div>
+  </div>
+</section>
+
+<!-- ================= CLIMB ================= -->
+<section class="view" id="view-climb" aria-label="The climb" hidden>
+  <div class="section">
+    <span class="eyebrow">The main event</span>
+    <h2 style="font-size:2rem">Breithorn West</h2>
+    <p>The highest of the Breithorn's summits and one of the most approachable 4,000 m peaks in the Alps. From the Italian side, lifts carry us from Breuil-Cervinia to Testa Grigia at 3,480 m. From there it's a roped glacier walk across the Plateau Rosa, then one steady snow slope to the summit ridge, with the Matterhorn next door the whole way.</p>
+  </div>
+
+  <div class="facts">
+    <div><b>4,164 m</b><span>summit</span></div>
+    <div><b>+690 m</b><span>ascent from Testa Grigia</span></div>
+    <div><b>5–6 h</b><span>return, at a group pace</span></div>
+    <div><b>F / PD-</b><span>alpine grade, glaciated</span></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Route profile</h2></div>
+    <div class="card">
+      <div class="chart-wrap" id="profile"></div>
+      <p class="small muted" style="margin-top:6px">Approximate profile from Testa Grigia. The real track depends on conditions and the guides.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Up by lift</h2></div>
+    <div class="card lifts">
+      <div class="lift"><span class="alt">2,050</span><span><b>Breuil-Cervinia</b> · lift station, meet here</span></div>
+      <div class="lift"><span class="alt">2,555</span><span><b>Plan Maison</b> · change</span></div>
+      <div class="lift"><span class="alt">2,812</span><span><b>Cime Bianche Laghi</b> · change to the big cable car</span></div>
+      <div class="lift"><span class="alt">3,480</span><span><b>Testa Grigia / Plateau Rosa</b> · rope up, crampons on. Return ticket about €50.</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Summit day schedule</h2><span class="right chip ghost">Draft</span></div>
+    <div class="card schedule">
+      <div class="slot"><time>06:45</time><span>Meet at the Cervinia lift station with boots on and gear packed</span></div>
+      <div class="slot"><time>07:30</time><span>First lift up (time TBC with the lift company)</span></div>
+      <div class="slot"><time>08:30</time><span>Testa Grigia: harness, rope teams, crampons as needed</span></div>
+      <div class="slot"><time>10:30</time><span>Breithorn plateau, about 3,800 m. Drink, eat, layer up</span></div>
+      <div class="slot"><time>11:30</time><span>Summit. Photos, the flag, a very small cake</span></div>
+      <div class="slot hard"><time>12:00</time><span><b>Hard turnaround.</b> Wherever we are, we head down</span></div>
+      <div class="slot"><time>13:30</time><span>Back at Testa Grigia, lunch at the hut</span></div>
+      <div class="slot"><time>20:00</time><span>Birthday dinner in Valtournenche: fonduta, polenta, genepì</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Go / no-go</h2></div>
+    <div class="card stack">
+      <p>We decide on <b>Thursday at 18:00</b> with the guides, looking at the forecast and the snow. <b>Friday</b> is the first choice and <b>Saturday morning</b> is the backup. If we climb on Saturday, the Milan transfer moves to the late afternoon.</p>
+      <div class="tags"><span class="chip ok">Go: stable high pressure, good visibility</span><span class="chip warn">Watch: afternoon storms, strong wind on the ridge</span><span class="chip ghost">No-go: whiteout, fresh snow loading</span></div>
+      <p class="small muted">Open question: the cabin check-out is 10:00, so a Saturday summit needs a late check-out or a luggage drop.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Rope teams</h2><span class="right chip ghost">Example</span></div>
+    <p class="small muted">Built from the guide poll. Guided ropes take about four people each. Experienced members can form an independent rope if they bring the kit and the know-how.</p>
+    <div class="ropes" id="ropes"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Can you do it?</h2></div>
+    <div class="card stack">
+      <p>No previous climbing needed. You should be able to:</p>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:4px">
+        <li>hike 1,000 m of ascent with a light pack in about 4 hours</li>
+        <li>keep moving for 6 hours at a steady pace</li>
+        <li>cope with altitude: headache and breathlessness are normal above 3,500 m; we acclimatise first</li>
+      </ul>
+      <p class="small muted">Walking in crampons and moving on a rope get taught on the day, or in a short session on Thursday.</p>
+      <div class="row"><a class="btn sm" href="#prep">Training plan &amp; gear</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREP ================= -->
+<section class="view" id="view-prep" aria-label="Preparation" hidden>
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Training plan</h2></div>
+    <p class="small muted">About 27 weeks from now. The aim is a strong aerobic base and legs that enjoy going uphill with a pack on. It's a plan, not a requirement.</p>
+    <div class="phases" id="phases"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Gear list</h2><span class="right small muted data" id="gearCount"></span></div>
+    <div class="progress" aria-hidden="true"><i id="gearBar" style="width:0%"></i></div>
+    <p class="small muted">Tick things off as you pack. Your ticks are saved on this phone. <span class="chip ghost" style="padding:1px 8px">rent</span> means you can rent it in Cervinia; no need to buy for one climb.</p>
+    <div class="stack" id="gear"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Paperwork</h2></div>
+    <div class="card stack small">
+      <p><b>Travel insurance that covers mountaineering and helicopter rescue</b> up to at least 4,200 m. Many standard policies stop at 3,000 m or exclude glaciers, so check the fine print.</p>
+      <p><b>Passport or ID card</b> if you want to take the lift over to Zermatt in Switzerland.</p>
+      <p><b>EHIC or GHIC card</b>, plus some cash for huts and small bars.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section class="view" id="view-chat" aria-label="Talk" hidden>
+  <div class="row" style="justify-content:space-between">
+    <h2>Talk</h2>
+    <div class="seg" role="group" aria-label="Talk sections">
+      <button type="button" data-go="chat">Chat</button>
+      <button type="button" data-go="polls">Polls</button>
+      <button type="button" data-go="photos">Photos</button>
+    </div>
+  </div>
+
+  <div id="pane-chat" class="section">
+    <div class="channels" id="channels" role="group" aria-label="Channels"></div>
+    <div class="thread" id="thread"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <label class="icon-btn" for="chatPhoto" title="Attach photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg>
+      </label>
+      <input type="file" id="chatPhoto" accept="image/*" hidden>
+      <textarea id="chatInput" rows="1" placeholder="Message the group" aria-label="Message"></textarea>
+      <button class="icon-btn send" type="submit" title="Send" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <div id="pane-polls" class="section" hidden>
+    <div class="card stack raised">
+      <div class="row"><span class="chip red">Closes 20 Dec</span><span class="small muted" id="pollCount"></span></div>
+      <h3 style="font-size:1.2rem">Which week works for you?</h3>
+      <p class="small muted">Mark each option. "Maybe" helps too.</p>
+      <div class="poll" id="datePoll"></div>
+    </div>
+    <div class="card stack">
+      <h3>Do you want a guide on the Breithorn?</h3>
+      <div class="stack" id="guidePoll"></div>
+    </div>
+    <div class="card stack">
+      <h3>Saturday night in Milan</h3>
+      <div class="stack" id="milanPoll"></div>
+    </div>
+  </div>
+
+  <div id="pane-photos" class="section" hidden>
+    <div class="row" style="justify-content:space-between">
+      <div class="seg" role="group" aria-label="Albums" id="albumSeg">
+        <button type="button" data-album="prep">Training</button>
+        <button type="button" data-album="trip">The trip</button>
+      </div>
+      <span class="small muted" id="photoCount"></span>
+    </div>
+    <div class="photos" id="photoGrid"></div>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <p class="small muted">In this demo, photos you add stay on your phone until you reload. The real version shares them with everyone.</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <ul>
+    <li><a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 10 7l3 5 2-3 6 11Z"/><path d="M8.5 10 10 11.5 11.5 10"/></svg>Basecamp</a></li>
+    <li><a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a></li>
+    <li><a href="#climb" data-tab="climb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 3.5L16 11H5"/></svg>Climb</a></li>
+    <li><a href="#prep" data-tab="prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V6a5 5 0 0 1 10 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 13h6"/></svg>Prep</a></li>
+    <li><a href="#chat" data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Talk<span class="dot" id="chatDot"></span></a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("fihp:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("fihp:" + k, JSON.stringify(v)); } catch {} }
+  };
+  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 1800); };
+
+  /* ---------------- demo data ---------------- */
+  const COLORS = ["#2C6A88", "#7A4E9E", "#2E7D4F", "#B4562A", "#1F6E6A", "#8E3B5A", "#4A5D8F", "#6B7A2E", "#A23B3B", "#3E6E9A", "#7D5A2E"];
+  const PEOPLE = [
+    { n: "Host", note: "arrives Tue" },
+    { n: "Anna", note: "Wed noon" }, { n: "Mika", note: "Wed" }, { n: "Tom", note: "Tue night" },
+    { n: "Sara", note: "Wed" }, { n: "Jussi", note: "Thu am" }, { n: "Laura", note: "Wed" },
+    { n: "Ben", note: "Wed" }, { n: "Kati", note: "maybe" }, { n: "Pekka", note: "Wed eve" }
+  ];
+  const color = n => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const avatar = n => `<span class="avatar" style="background:${n === "You" ? "var(--rooster)" : color(n)}">${esc(n.slice(0, 1))}</span>`;
+
+  const WEEKS = { A: { label: "9–13 June", start: new Date(2027, 5, 9) }, B: { label: "16–20 June", start: new Date(2027, 5, 16) } };
+  const BASE_VOTES = {
+    A: { yes: ["Host", "Anna", "Tom", "Sara", "Laura", "Ben"], maybe: ["Mika"], no: ["Jussi"] },
+    B: { yes: ["Host", "Mika", "Jussi", "Pekka"], maybe: ["Anna", "Kati", "Tom"], no: ["Sara", "Laura"] }
+  };
+  let myVotes = store.get("votes", {});
+
+  function tally(w) {
+    const t = { yes: [...BASE_VOTES[w].yes], maybe: [...BASE_VOTES[w].maybe], no: [...BASE_VOTES[w].no] };
+    if (myVotes[w]) t[myVotes[w]].push("You");
+    return t;
+  }
+  function leadingWeek() {
+    const s = w => { const t = tally(w); return t.yes.length * 2 + t.maybe.length; };
+    return s("B") > s("A") ? "B" : "A";
+  }
+
+  /* ---------------- router ---------------- */
+  const ROUTES = { home: "home", plan: "plan", climb: "climb", prep: "prep", chat: "chat", polls: "chat", photos: "chat" };
+  function route() {
+    const h = location.hash.replace("#", "") || "home";
+    const view = ROUTES[h] || "home";
+    $$(".view").forEach(v => v.hidden = v.id !== "view-" + view);
+    $$(".tabbar a").forEach(a => { if (a.dataset.tab === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (view === "chat") {
+      const pane = ROUTES[h] === "chat" && h !== "chat" ? h : "chat";
+      ["chat", "polls", "photos"].forEach(p => $("#pane-" + p).hidden = p !== pane);
+      $$("#view-chat .seg [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === pane));
+      if (pane === "chat") { $("#chatDot").hidden = true; store.set("seenChat", true); }
+    }
+    window.scrollTo({ top: 0 });
+  }
+  $$("#view-chat .seg [data-go]").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+  window.addEventListener("hashchange", route);
+
+  /* ---------------- home ---------------- */
+  function renderHome() {
+    const w = leadingWeek(), start = WEEKS[w].start;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = Math.max(0, Math.round((start - today) / 864e5));
+    const weeks = Math.floor(days / 7);
+    $("#countdown").innerHTML = `
+      <div class="stat"><b>${days}</b><span>days to go</span></div>
+      <div class="stat"><b>${weeks}</b><span>training weeks</span></div>
+      <div class="stat"><b>4,164</b><span>metres to stand on</span></div>`;
+    $("#countdownNote").textContent = `Counting to ${WEEKS[w].label}, the week leading the poll. Final dates once the poll closes.`;
+    $("#topDate").textContent = WEEKS[w].label + " ?";
+    const tA = tally("A"), tB = tally("B");
+    $("#pollMini").textContent = `9–13 June: ${tA.yes.length} yes · 16–20 June: ${tB.yes.length} yes`;
+    $("#peopleList").innerHTML = PEOPLE.map(p => `<span class="person">${avatar(p.n)}${esc(p.n)} <small>${esc(p.note)}</small></span>`).join("");
+    $("#headcount").textContent = `${PEOPLE.length} of 12 beds`;
+  }
+
+  /* ---------------- plan ---------------- */
+  let planWeek = null;
+  const DAYS = [
+    { t: "Arrive & settle in", key: false, items: ["Arrive whenever suits you; early birds can come Tuesday", "Afternoon stroll to Lago Blu for the Matterhorn reflection", "Gear check at the cabin, rental pick-up in Cervinia", "Welcome dinner at the cabin"], tags: ["Easy", "1,500–2,000 m"] },
+    { t: "Go high, sleep low", key: false, items: ["Lifts to Plateau Rosa, 3,480 m. Walk around slowly, feel the altitude", "Option: cross the border by lift to Klein Matterhorn and lunch in Zermatt", "Option: Cime Bianche lakes hike down to Plan Maison", "Late afternoon: crampon and rope practice with a guide", "18:00 go / no-go briefing, early night"], tags: ["Acclimatisation", "up to 3,480 m"] },
+    { t: "Summit day", key: true, items: ["06:45 meet at the lifts, first cable car up", "Breithorn West, 4,164 m, together", "Back down mid-afternoon, nap", "Birthday dinner"], tags: ["Main event", "4,164 m"] },
+    { t: "Backup day, then Milan", key: false, items: ["If Friday's weather was bad: summit attempt in the morning", "Otherwise: slow breakfast, pack, check out by 10:00", "Drive to Milan, about 2½ h. Check in downtown", "Aperitivo in Navigli, dinner, then clubbing around Corso Como and Garibaldi"], tags: ["Weather backup", "Party"] },
+    { t: "Fly home", key: false, items: ["Brunch for whoever is awake", "Flights from Malpensa, Linate or Bergamo"], tags: ["Travel"] }
+  ];
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function renderDays() {
+    const w = planWeek || leadingWeek();
+    $$("#weekSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.week === w));
+    const s = WEEKS[w].start;
+    $("#days").innerHTML = DAYS.map((d, i) => {
+      const dt = new Date(s); dt.setDate(s.getDate() + i);
+      return `<div class="day${d.key ? " key" : ""}">
+        <div class="day-date"><span>${WD[dt.getDay()]}</span><b>${dt.getDate()}</b></div>
+        <div class="day-body"><h3>${esc(d.t)}</h3><ul>${d.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="tags">${d.tags.map(t => `<span class="chip${t === "Main event" ? " red" : ""}">${esc(t)}</span>`).join("")}</div></div></div>`;
+    }).join("");
+  }
+  $$("#weekSeg button").forEach(b => b.addEventListener("click", () => { planWeek = b.dataset.week; renderDays(); }));
+
+  const ACTIVITIES = [
+    { t: "Lago Blu", where: "Breuil-Cervinia", time: "30 min walk", alt: "2,200 m", d: "Small lake with the classic Matterhorn reflection on a calm morning. Good for an arrival-day leg stretch." },
+    { t: "Gouffre des Busserailles", where: "Valtournenche", time: "1 h", alt: "1,678 m", d: "A 100 m long gorge carved by the Marmore torrent, walked on wooden walkways down to a waterfall. Small entry fee, season starts in June." },
+    { t: "Plateau Rosa & Testa Grigia", where: "Cervinia lifts", time: "half day", alt: "3,480 m", d: "Ride up to where summit day starts. Coffee at the hut, watch the summer skiers, and let your body meet the thin air." },
+    { t: "Over the border to Zermatt", where: "Matterhorn Alpine Crossing", time: "full day", alt: "3,883 m", d: "Lift from Testa Grigia across the glacier to Klein Matterhorn, then down to Zermatt for lunch. Bring a passport or ID card." },
+    { t: "Cime Bianche lakes", where: "above Cervinia", time: "2–3 h", alt: "2,800 m", d: "Take the lift up, then walk down past glacial lakes to Plan Maison. Snow patches likely in June." },
+    { t: "Rifugio Barmasse & Lago di Cignana", where: "Valtournenche", time: "3–4 h", alt: "2,169 m", d: "Hike to a big turquoise reservoir and a hut lunch, straight from the cabin's side of the valley." },
+    { t: "Via ferrata or rock climbing", where: "Valtournenche", time: "half day", alt: "varies", d: "For anyone who wants more adrenaline. Book a guide; good chance to practise with harness and helmet." },
+    { t: "Rainy day: Aosta", where: "45 min drive", time: "full day", alt: "580 m", d: "Roman town, castles along the valley, Fontina cheese and local wine tasting (Petite Arvine, Fumin)." }
+  ];
+  function renderActivities() {
+    $("#activities").innerHTML = ACTIVITIES.map(a => `<div class="card activity">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(a.t)}</h3><span class="small muted">${esc(a.where)}</span></div>
+      <p class="small">${esc(a.d)}</p>
+      <div class="meta"><span>Time <b>${esc(a.time)}</b></span><span>High point <b>${esc(a.alt)}</b></span></div></div>`).join("");
+  }
+
+  const MILESTONES = [
+    { when: "Nov 2026", what: "Save the date sent, this app goes live", s: "done" },
+    { when: "20 Dec", what: "Date poll closes, week announced", s: "now" },
+    { when: "Jan 2027", what: "Book cabin, confirm headcount (max 12)", s: "" },
+    { when: "Feb", what: "Book guides (June fills fast), buy flights", s: "" },
+    { when: "Mar", what: "Book Milan hotel or Airbnb, training check-in", s: "" },
+    { when: "Apr", what: "Travel insurance with mountain rescue sorted", s: "" },
+    { when: "May", what: "Rental gear reserved, long training hike done", s: "" },
+    { when: "Week −1", what: "Weather watch starts, group briefing call", s: "" }
+  ];
+  function renderMilestones() {
+    $("#milestones").innerHTML = MILESTONES.map(m => `<div class="ms ${m.s}"><span class="when">${esc(m.when)}</span><span class="what">${esc(m.what)}</span>${m.s === "done" ? '<span class="chip ok">Done</span>' : m.s === "now" ? '<span class="chip red">Next</span>' : '<span class="chip ghost">To do</span>'}</div>`).join("");
+  }
+
+  /* ---------------- climb ---------------- */
+  function renderProfile() {
+    const pts = [[0, 3480], [0.8, 3470], [1.8, 3560], [2.8, 3690], [3.6, 3790], [4.1, 3830], [4.6, 3990], [5.0, 4164]];
+    // [km, m, label, anchor, label above (1) or below (-1)]
+    const marks = [[0, 3480, "Testa Grigia", "start", 1], [3.6, 3790, "Plateau ~3,800", "end", 1], [4.1, 3830, "Rest", "start", -1], [5.0, 4164, "Summit 4,164", "end", 1]];
+    const W = 400, H = 230, L = 42, R = 10, T = 24, B = 26, x0 = 0, x1 = 5.1, y0 = 3400, y1 = 4200;
+    const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+    const line = pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    const area = `${X(0)},${Y(y0)} ${line} ${X(pts[pts.length - 1][0])},${Y(y0)}`;
+    let g = "";
+    for (let y = 3400; y <= 4200; y += 200) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="10" fill="var(--scree)" font-family="IBM Plex Mono, monospace">${y.toLocaleString("en")}</text>`;
+    for (let x = 0; x <= 5; x++) g += `<text x="${X(x)}" y="${H - B + 17}" text-anchor="${x === 0 ? "start" : x === 5 ? "end" : "middle"}" font-size="10" fill="var(--scree)" font-family="IBM Plex Mono, monospace">${x} km</text>`;
+    const m = marks.map(([x, y, t, a, up]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${t.startsWith("Summit") ? 5 : 3.5}" fill="${t.startsWith("Summit") ? "var(--rooster)" : "var(--paper)"}" stroke="${t.startsWith("Summit") ? "var(--rooster)" : "var(--glacier)"}" stroke-width="2"/>
+      <text x="${X(x) + (a === "end" ? -6 : a === "start" && x > 0 ? 6 : 0)}" y="${up > 0 ? Y(y) - 10 : Y(y) + 20}" text-anchor="${a}" font-size="11.5" font-weight="600" fill="var(--granite)" font-family="Inter, sans-serif">${t}</text>`).join("");
+    $("#profile").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Elevation profile from Testa Grigia at 3,480 m to the summit at 4,164 m over about 5 km">
+      ${g}<polygon points="${area}" fill="var(--ice)"/><polyline points="${line}" fill="none" stroke="var(--glacier)" stroke-width="2.5" stroke-linejoin="round"/>
+      ${m}</svg>`;
+  }
+  function renderRopes() {
+    const ropes = [
+      { t: "Rope 1 · guided", who: ["Host", "Anna", "Laura", "Kati"] },
+      { t: "Rope 2 · guided", who: ["Sara", "Ben", "Pekka", "Mika"] },
+      { t: "Rope 3 · independent", who: ["Tom", "Jussi", "+1 open spot"] }
+    ];
+    $("#ropes").innerHTML = ropes.map(r => `<div class="card rope"><span class="eyebrow">${esc(r.t)}</span><ol>${r.who.map(w => `<li>${esc(w)}</li>`).join("")}</ol></div>`).join("");
+  }
+
+  /* ---------------- prep ---------------- */
+  function renderPhases() {
+    const P = [
+      { t: "Base", when: "Dec – Jan", w: 9, d: "3× a week 45–60 min easy cardio you can talk through: run, bike, ski, row. 1× strength: squats, step-ups, lunges, core." },
+      { t: "Build", when: "Feb – Mar", w: 8, d: "Keep the base. Add one long hilly session each weekend and stair repeats with an 8 kg pack. Work up to 600–800 m of climbing." },
+      { t: "Specific", when: "Apr – May", w: 9, d: "Back-to-back weekend hikes of 1,000–1,200 m ascent with 10 kg, in the boots you'll wear. One 6-hour day in May." },
+      { t: "Taper", when: "1 – 8 Jun", w: 1, d: "Easy movement only. Sleep, drink water, break in nothing new." }
+    ];
+    const start = new Date(2026, 11, 1), now = new Date();
+    let acc = 0; const elapsedW = (now - start) / (7 * 864e5);
+    $("#phases").innerHTML = P.map(p => {
+      const s = acc; acc += p.w;
+      const pct = Math.max(0, Math.min(1, (elapsedW - s) / p.w));
+      const current = elapsedW >= s && elapsedW < acc || (elapsedW < 0 && s === 0);
+      return `<div class="phase${current ? " current" : ""}"><div class="bar"><i style="height:${(pct * 100).toFixed(0)}%"></i></div>
+        <div class="card stack" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><h3>${esc(p.t)}</h3><span class="small muted data">${esc(p.when)} · ${p.w} wk</span></div>
+        <p class="small">${esc(p.d)}</p>${current ? '<span class="chip red" style="justify-self:start">You are here</span>' : ""}</div></div>`;
+    }).join("");
+  }
+
+  const GEAR = [
+    { g: "Technical kit", items: [
+      ["Mountaineering boots", "Stiff, crampon-compatible (B2 or B3). Break them in before June", 1],
+      ["Crampons", "Fitted to your boots at the rental shop", 1],
+      ["Climbing harness", "", 1], ["Helmet", "", 1],
+      ["Ice axe", "Classic walking axe, 60–70 cm", 1],
+      ["2 locking carabiners + sling", "The guide may provide these", 1] ] },
+    { g: "Clothing (layers!)", items: [
+      ["Merino base layer top", ""], ["Fleece or light mid-layer", ""],
+      ["Insulated jacket", "Down or synthetic; it's −5 °C at 4,000 m on a June morning"],
+      ["Waterproof shell jacket", "With a hood that fits over a helmet"],
+      ["Trekking or softshell trousers", ""], ["Waterproof over-trousers", ""],
+      ["Warm gloves + thin liner gloves", ""], ["Warm hat + buff", ""],
+      ["Glacier sunglasses", "Category 4. Snow glare is brutal"], ["Hiking socks ×2", ""] ] },
+    { g: "In the pack", items: [
+      ["Pack 30–35 L", ""], ["1.5 L water", "Insulated bottle or a bladder with a covered hose"],
+      ["Snacks for 6 hours", "Things you'll actually want to eat when tired"],
+      ["Sunscreen SPF 50 + lip balm", "Reapply on the plateau"], ["Head torch", ""],
+      ["Small first-aid kit + blister plasters", ""], ["Phone + power bank", "Cold drains batteries"] ] },
+    { g: "Cabin & valley days", items: [
+      ["Trail shoes", ""], ["Slippers / hut shoes", ""], ["Swimwear", "For the brave or the spa"], ["Cards & board games", ""] ] },
+    { g: "Milan night", items: [
+      ["Going-out outfit", "Milan has standards"], ["Shoes that aren't boots", ""], ["Earplugs & painkillers", "For Sunday's flight"] ] }
+  ];
+  let ticks = store.get("gear", {});
+  function renderGear() {
+    let total = 0, done = 0;
+    $("#gear").innerHTML = GEAR.map((grp, gi) => {
+      const rows = grp.items.map(([n, note, rent], ii) => {
+        const id = `g${gi}-${ii}`; total++; if (ticks[id]) done++;
+        return `<label class="gear" for="${id}"><input type="checkbox" id="${id}" ${ticks[id] ? "checked" : ""}><span><span class="name">${esc(n)}</span>${note ? `<span class="note">${esc(note)}</span>` : ""}</span>${rent ? '<span class="chip ghost" style="padding:1px 8px">rent</span>' : "<span></span>"}</label>`;
+      }).join("");
+      const c = grp.items.filter((_, ii) => ticks[`g${gi}-${ii}`]).length;
+      return `<details class="card gear-group"${gi < 2 ? " open" : ""}><summary><h3>${esc(grp.g)}</h3><span class="small muted data">${c}/${grp.items.length}</span></summary><div class="gear-list">${rows}</div></details>`;
+    }).join("");
+    $("#gearCount").textContent = `${done}/${total} packed`;
+    $("#gearBar").style.width = (total ? done / total * 100 : 0) + "%";
+  }
+  $("#gear").addEventListener("change", e => {
+    if (e.target.matches("input[type=checkbox]")) {
+      ticks[e.target.id] = e.target.checked; store.set("gear", ticks);
+      const open = $$("#gear details").map(d => d.open);
+      renderGear();
+      $$("#gear details").forEach((d, i) => d.open = open[i]);
+    }
+  });
+
+  /* ---------------- chat ---------------- */
+  const CHANNELS = [
+    { id: "general", name: "General" }, { id: "logistics", name: "Flights & cars" },
+    { id: "gear", name: "Gear swap" }, { id: "training", name: "Training log" }, { id: "milan", name: "Milan" }
+  ];
+  const BASE_MSGS = {
+    general: [
+      { w: "Host", t: "Mon 18:02", m: "Welcome to the base camp! This replaces the WhatsApp group so the Signal people are in too. Vote on the week in Polls, please.", r: ["🙌 6"] },
+      { w: "Anna", t: "Mon 18:20", m: "Finally! Voted. 9–13 works best for me, 16–20 would clash with a work trip." },
+      { w: "Tom", t: "Mon 19:41", m: "Is there a sauna at the cabin? Asking for the Finnish contingent." },
+      { w: "Host", t: "Mon 19:55", m: "Fireplace yes, sauna no. Valtournenche has a spa, though. We'll survive." , r: ["😂 4"] },
+      { w: "Sara", t: "Tue 08:12", m: "Has anyone climbed with crampons before? I'm a total beginner." },
+      { w: "Mika", t: "Tue 08:30", m: "Only once in Norway. That's what the guides are for, and Thursday's practice session." }
+    ],
+    logistics: [
+      { w: "Ben", t: "Sun 21:03", m: "Looking at flights to Malpensa landing Wed around 11. Anyone want to share a rental car up?" },
+      { w: "Laura", t: "Sun 21:15", m: "Me! Landing 10:40 from Helsinki." },
+      { w: "Pekka", t: "Mon 07:50", m: "I'll drive from Geneva on Wednesday evening, 3 free seats." }
+    ],
+    gear: [
+      { w: "Jussi", t: "Sat 12:00", m: "I have a spare 35 L pack and a second ice axe if anyone needs one." },
+      { w: "Kati", t: "Sat 14:22", m: "Do we really need our own boots or can we rent in Cervinia?" },
+      { w: "Host", t: "Sat 15:10", m: "Rent is fine. Book ahead for June. Shops in Breuil rent boots, crampons, harness and helmet as a set." }
+    ],
+    training: [
+      { w: "Laura", t: "Sun 17:44", m: "Stair repeats, 45 min with 8 kg. Legs = jelly.", r: ["💪 5"] },
+      { w: "Tom", t: "Sun 19:02", m: "First long run since the summer, 12 km easy." }
+    ],
+    milan: [
+      { w: "Anna", t: "Wed 22:10", m: "I know a great aperitivo place in Navigli. Dinner reservation for 12 needs to be made early." },
+      { w: "Ben", t: "Wed 22:30", m: "Hotel or a big Airbnb? Airbnb would let us do pre-drinks together." }
+    ]
+  };
+  let myMsgs = store.get("msgs", {});
+  let curChan = "general";
+  let sessionImgs = {};
+  function renderChannels() {
+    const unread = { logistics: 3, gear: 1, milan: 2 };
+    $("#channels").innerHTML = CHANNELS.map(c => `<button type="button" data-ch="${c.id}" aria-pressed="${c.id === curChan}">${esc(c.name)}${unread[c.id] && c.id !== curChan ? `<span class="unread">${unread[c.id]}</span>` : ""}</button>`).join("");
+  }
+  function renderThread() {
+    const msgs = [...BASE_MSGS[curChan], ...(myMsgs[curChan] || [])];
+    $("#thread").innerHTML = msgs.map((x, i) => {
+      const me = x.w === "You";
+      const img = x.img ? (sessionImgs[x.img] ? `<img src="${sessionImgs[x.img]}" alt="Shared photo">` : `<span class="small" style="opacity:.8">[photo]</span>`) : "";
+      return `<div class="msg${me ? " me" : ""}">${avatar(x.w)}<div class="bubble"><div class="who">${esc(x.w)}<time>${esc(x.t)}</time></div>${x.m ? `<div>${esc(x.m)}</div>` : ""}${img}${x.r ? `<div class="reactions">${x.r.map(r => `<span>${esc(r)}</span>`).join("")}</div>` : ""}</div></div>`;
+    }).join("");
+  }
+  $("#channels").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; curChan = b.dataset.ch; renderChannels(); renderThread(); });
+  const nowStamp = () => { const d = new Date(); return `${WD[d.getDay()]} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  function postMsg(m, img) {
+    (myMsgs[curChan] = myMsgs[curChan] || []).push({ w: "You", t: nowStamp(), m, img });
+    store.set("msgs", myMsgs); renderThread();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+  $("#composer").addEventListener("submit", e => {
+    e.preventDefault(); const v = $("#chatInput").value.trim(); if (!v) return;
+    $("#chatInput").value = ""; autoGrow(); postMsg(v);
+  });
+  const autoGrow = () => { const t = $("#chatInput"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; };
+  $("#chatInput").addEventListener("input", autoGrow);
+  $("#chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("#composer").requestSubmit(); } });
+  $("#chatPhoto").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const k = "i" + Date.now(); sessionImgs[k] = r.result; addPhoto(r.result, "Shared in chat"); postMsg("", k); };
+    r.readAsDataURL(f); e.target.value = "";
+  });
+
+  /* ---------------- polls ---------------- */
+  function renderDatePoll() {
+    const lead = leadingWeek();
+    const voters = new Set(); ["A", "B"].forEach(w => { const t = tally(w); [...t.yes, ...t.maybe, ...t.no].forEach(n => voters.add(n)); });
+    $("#pollCount").textContent = `${voters.size} of ${PEOPLE.length + 1} have voted`;
+    $("#datePoll").innerHTML = ["A", "B"].map(w => {
+      const t = tally(w), n = t.yes.length + t.maybe.length + t.no.length || 1;
+      const s = WEEKS[w].start, e = new Date(s); e.setDate(s.getDate() + 4);
+      return `<div class="option${w === lead ? " leading" : ""}">
+        <div class="option-top"><h3>Wed ${s.getDate()} – Sun ${e.getDate()} June</h3>${w === lead ? '<span class="chip red">Leading</span>' : ""}<span class="small muted data" style="margin-left:auto">${t.yes.length} yes · ${t.maybe.length} maybe · ${t.no.length} no</span></div>
+        <div class="bar-track" aria-hidden="true"><i class="yes" style="width:${t.yes.length / n * 100}%"></i><i class="maybe" style="width:${t.maybe.length / n * 100}%"></i></div>
+        <div class="voters">Yes: ${t.yes.map(esc).join(", ") || "–"}${t.maybe.length ? ` · Maybe: ${t.maybe.map(esc).join(", ")}` : ""}</div>
+        <div class="vote-btns" role="group" aria-label="Your answer for ${WEEKS[w].label}">
+          ${["yes", "maybe", "no"].map(v => `<button type="button" data-w="${w}" data-v="${v}" aria-pressed="${myVotes[w] === v}">${v === "yes" ? "Works" : v === "maybe" ? "Maybe" : "Can't"}</button>`).join("")}
+        </div></div>`;
+    }).join("");
+  }
+  $("#datePoll").addEventListener("click", e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    myVotes[b.dataset.w] = myVotes[b.dataset.w] === b.dataset.v ? undefined : b.dataset.v;
+    store.set("votes", myVotes); renderDatePoll(); renderHome(); renderDays(); toast("Vote saved");
+  });
+
+  const SIMPLE = {
+    guide: { el: "#guidePoll", opts: [["Yes, I want a guide", 7], ["I'm fine either way", 2], ["No, I'll rope up with the experienced crew", 2]] },
+    milan: { el: "#milanPoll", opts: [["Long dinner, then a club", 6], ["Aperitivo crawl in Navigli", 3], ["Dinner, then bed (respect)", 1]] }
+  };
+  let simpleVotes = store.get("simple", {});
+  function renderSimple(key) {
+    const p = SIMPLE[key], mine = simpleVotes[key];
+    const counts = p.opts.map(([, c], i) => c + (mine === i ? 1 : 0)), tot = counts.reduce((a, b) => a + b, 0) || 1;
+    $(p.el).innerHTML = p.opts.map(([t], i) => `<button type="button" class="simple-opt" data-k="${key}" data-i="${i}" aria-pressed="${mine === i}"><span>${esc(t)}</span><span class="data small">${counts[i]}</span><span class="bar-track" aria-hidden="true"><i style="width:${counts[i] / tot * 100}%"></i></span></button>`).join("");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".simple-opt"); if (!b) return;
+    const k = b.dataset.k, i = +b.dataset.i;
+    simpleVotes[k] = simpleVotes[k] === i ? undefined : i; store.set("simple", simpleVotes); renderSimple(k); toast("Vote saved");
+  });
+
+  /* ---------------- photos ---------------- */
+  let album = "prep";
+  const PHOTOS = {
+    prep: [["ph-1", "Laura · stair repeats"], ["ph-3", "Tom · Sunday long run"], ["ph-2", "Jussi · test-packing"], ["ph-6", "Ben · new boots"]],
+    trip: []
+  };
+  const added = { prep: [], trip: [] };
+  function addPhoto(src, cap) { added[album].unshift([src, cap]); renderPhotos(); }
+  function renderPhotos() {
+    $$("#albumSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.album === album));
+    const mine = added[album].map(([src, cap]) => `<div class="photo"><img src="${src}" alt="${esc(cap)}"><span class="cap">${esc(cap)}</span></div>`);
+    const base = PHOTOS[album].map(([cls, cap]) => `<div class="photo ${cls}"><span class="cap">${esc(cap)}<br><span style="opacity:.75">example</span></span></div>`);
+    const empty = album === "trip" && !mine.length ? [`<div class="photo ph-5"><span class="cap">Summit photos land here in June</span></div>`] : [];
+    $("#photoGrid").innerHTML = `<label class="photo add" for="photoInput"><b>+</b>Add photos</label>` + [...mine, ...base, ...empty].join("");
+    $("#photoCount").textContent = `${mine.length + base.length} photos`;
+  }
+  $$("#albumSeg button").forEach(b => b.addEventListener("click", () => { album = b.dataset.album; renderPhotos(); }));
+  $("#photoInput").addEventListener("change", e => {
+    [...e.target.files].forEach(f => { const r = new FileReader(); r.onload = () => addPhoto(r.result, "You · just now"); r.readAsDataURL(f); });
+    e.target.value = ""; toast("Photo added");
+  });
+
+  /* ---------------- install (PWA) ---------------- */
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("#installBtn").hidden = false; });
+  $("#installBtn").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; });
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#installCard").hidden = true;
+  /*SW:START*/
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+  /*SW:END*/
+
+  /* ---------------- boot ---------------- */
+  $("#chatDot").hidden = !!store.get("seenChat", false);
+  renderHome(); renderDays(); renderActivities(); renderMilestones(); renderProfile(); renderRopes();
+  renderPhases(); renderGear(); renderChannels(); renderThread(); renderDatePoll();
+  renderSimple("guide"); renderSimple("milan"); renderPhotos();
+  route();
+})();
+</script>
+<!--BODY:END-->
+</body>
+</html>
