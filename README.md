@@ -32,10 +32,11 @@ Then open <http://localhost:8000>.
 ## Put it online with GitHub Pages
 
 1. On GitHub, open the repo → **Settings** → **Pages**.
-2. Under *Build and deployment*, set **Source** to *Deploy from a branch*.
-3. Choose branch **`claude/eager-meitner-s89c0r`** and folder **`/ (root)`**, then **Save**.
-4. After a minute the site is live at **https://rekolehti-77.github.io/Highplaces/**.
-   Open it on your phone and use *Add to Home Screen*.
+2. Under *Build and deployment*, set **Source** to **GitHub Actions**.
+3. Every push then runs `.github/workflows/pages.yml`, which publishes the site to
+   **https://rekolehti-77.github.io/Highplaces/** in about a minute.
+   (To redeploy by hand: Actions tab → *Deploy to GitHub Pages* → *Run workflow*.)
+4. Open it on your phone and use *Add to Home Screen*.
 
 The repository is public, so the site is public too: anyone with the link can read it.
 
