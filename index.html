@@ -131,13 +131,41 @@ main { max-width: 680px; margin: 0 auto; }
 .btn.sm { min-height: 32px; padding: 4px 12px; font-size: .85rem; border-radius: 8px; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #8EC3DE 0%, #CFE6F1 58%, #EEF6FA 100%); color: #10202A; min-height: 280px; display: grid; }
-.hero svg { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; display: block; }
-.hero-text { position: relative; padding: 20px 18px 0; display: grid; gap: 6px; align-content: start; }
-.hero-text .eyebrow { color: #24485A; }
-.hero h1 { font-weight: 900; font-stretch: 125%; font-size: clamp(2rem, 9vw, 3.1rem); line-height: .92; text-transform: uppercase; letter-spacing: -.02em; }
-.hero h1 em { font-style: normal; color: #C8102E; }
-.hero .sub { font-weight: 500; max-width: 30ch; }
+.hero { position: relative; border-radius: 18px; overflow: hidden; background: #1F4E6E; color: #FFFFFF; min-height: 360px; display: grid; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; object-fit: cover; object-position: 50% 70%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,22,34,.62) 0%, rgba(8,22,34,.25) 45%, rgba(8,22,34,0) 70%); pointer-events: none; }
+.hero-text { position: relative; z-index: 1; padding: 22px 18px 0; display: grid; gap: 8px; align-content: start; }
+.hero-text .eyebrow { color: #CFE4F0; }
+.hero h1 { font-weight: 900; font-stretch: 125%; font-size: clamp(2rem, 9vw, 3.1rem); line-height: .92; text-transform: uppercase; letter-spacing: -.02em; text-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.hero h1 em { font-style: normal; color: #FF4F5E; }
+.hero .sub { font-weight: 500; max-width: 30ch; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.hero .alt-tag { z-index: 1; }
+
+/* the invitation letter */
+.letter { display: grid; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; box-shadow: var(--shadow); }
+.letter p { max-width: 62ch; font-size: 1.02rem; line-height: 1.65; }
+.letter-hello { font-size: 1.9rem; font-weight: 800; font-stretch: 112%; }
+.letter-sign { font-family: var(--f-display); font-weight: 600; font-stretch: 112%; font-size: 1.1rem; line-height: 1.3; }
+.letter-sign span { font-family: var(--f-body); font-weight: 500; font-size: .9rem; color: var(--scree); }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.strip figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.strip img { width: 100%; height: auto; aspect-ratio: 4 / 5; max-width: 100%; object-fit: cover; border-radius: 10px; display: block; }
+.strip figcaption { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--scree); }
+
+/* photos inside cards */
+.card-photo { display: block; height: auto; width: calc(100% + 32px); max-width: none; margin: -16px -16px 12px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r) var(--r) 0 0; }
+.figure { margin: 0; display: grid; gap: 6px; }
+.figure img { width: 100%; height: auto; max-width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); display: block; }
+.figure figcaption { font-size: .8rem; color: var(--scree); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.thumb { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; flex: none; display: block; }
+.thumb.blank { display: grid; place-items: center; background: var(--ice); }
+.thumb.blank .blaze { width: 26px; height: 18px; }
+.activity { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; }
+.activity-body { display: grid; gap: 6px; min-width: 0; }
+.credits { display: grid; gap: 6px; font-size: .78rem; color: var(--scree); }
+.credits summary { cursor: pointer; font-weight: 600; color: var(--granite); font-size: .85rem; }
+.credits ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .alt-tag { position: absolute; font: 600 .7rem/1 var(--f-data); color: #10202A; background: rgba(255,255,255,.75); padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
 
 .countdown { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
@@ -321,20 +349,29 @@ main { max-width: 680px; margin: 0 auto; }
 <!-- ================= HOME ================= -->
 <section class="view" id="view-home" aria-label="Basecamp">
   <div class="hero">
+    <img class="hero-img" src="images/breithorn-dome.jpg" alt="The snow dome of the Breithorn under a deep blue sky, with climbers' tracks leading to the top" width="1600" height="900">
     <div class="hero-text">
       <span class="eyebrow">A 50th birthday at 4,164 m</span>
       <h1>Friends in <em>high</em> places</h1>
       <p class="sub">Five days in Valtournenche, one summit together, one very late night in Milan.</p>
     </div>
-    <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <polygon points="0,170 0,98 40,80 70,88 110,62 150,72 170,60 205,48 240,58 262,52 300,70 340,64 400,86 400,170" fill="#F7FBFD"/>
-      <polygon points="110,62 150,72 170,60 205,48 240,58 262,52 252,76 220,70 190,80 160,84 130,78" fill="#E3EEF4"/>
-      <polygon points="0,170 0,128 60,112 120,124 180,104 240,118 300,100 360,114 400,106 400,170" fill="#B9D2DF"/>
-      <polygon points="0,170 0,146 80,134 150,148 230,132 310,146 400,136 400,170" fill="#7E9EAF"/>
-    </svg>
-    <span class="alt-tag" style="left:47%;top:58%">Breithorn W 4,164</span>
-    <span class="alt-tag" style="left:6%;bottom:10px">Plateau Rosa 3,480</span>
+    <span class="alt-tag" style="right:10px;bottom:10px">Breithorn W · 4,164 m</span>
   </div>
+
+  <article class="letter" aria-labelledby="letterTitle">
+    <span class="eyebrow">Why we're going</span>
+    <h2 id="letterTitle" class="letter-hello">Dear friends,</h2>
+    <p>I've always believed that life is about new experiences and adventures: the moments that stick with you and turn into memories you still talk about years later.</p>
+    <p>In my close to 50 years on this planet, I've shared some remarkable ones with each of you. At school, at work, in life, on dance floors long after closing time, or hanging on for dear life on some rock face.</p>
+    <p>So for my 50th, I'd like us to make one more together. A few days in the Alps, one summit at 4,164 metres with the Matterhorn right next door, and one long night in Milan to celebrate that we made it up and back down again.</p>
+    <p>You don't need to be a climber, just bring good legs, warm layers and your best stories. Come for the mountain, stay for the company.</p>
+    <p class="letter-sign">See you up there,<br><span>your friend, soon 50</span></p>
+    <div class="strip" aria-label="The valley, the summit, the night">
+      <figure><img src="images/matterhorn.jpg" alt="The Matterhorn above green meadows at Breuil-Cervinia" loading="lazy" width="1200" height="831"><figcaption>The valley</figcaption></figure>
+      <figure><img src="images/rope-team.jpg" alt="Two roped climbers on the Breithorn's snowy summit ridge" loading="lazy" width="1200" height="900"><figcaption>The summit</figcaption></figure>
+      <figure><img src="images/milan-navigli.jpg" alt="Milan's Naviglio Grande canal lit up at night" loading="lazy" width="1200" height="683"><figcaption>The night</figcaption></figure>
+    </div>
+  </article>
 
   <div class="section">
     <div class="countdown" id="countdown"></div>
@@ -365,24 +402,28 @@ main { max-width: 680px; margin: 0 auto; }
     <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>The plan in one look</h2></div>
     <div class="grid-2 stack-sm">
       <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <img class="card-photo" src="images/lago-blu.jpg" alt="Lago Blu with the Matterhorn behind" loading="lazy" width="1200" height="783">
         <span class="eyebrow">Wed – Thu</span>
         <h3 style="margin-top:4px">Acclimatise &amp; explore</h3>
         <p class="small muted">Lakes, gorges, the lift to 3,480 m, maybe lunch in Zermatt.</p>
       </a>
       <a class="card" href="#climb" style="text-decoration:none;color:inherit">
+        <img class="card-photo" src="images/climbers-summit.jpg" alt="A line of climbers on the snow slope to the Breithorn summit" loading="lazy" width="1200" height="780">
         <span class="eyebrow">Fri (Sat backup)</span>
         <h3 style="margin-top:4px">Summit day</h3>
         <p class="small muted">Breithorn West, 4,164 m. Roped up, crampons on.</p>
       </a>
       <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <img class="card-photo" src="images/milan-navigli.jpg" alt="Naviglio Grande in Milan at night" loading="lazy" width="1200" height="683">
         <span class="eyebrow">Saturday</span>
         <h3 style="margin-top:4px">Transfer to Milan</h3>
         <p class="small muted">About 2½ h by car. Dinner, clubbing, hotel downtown.</p>
       </a>
       <a class="card" href="#plan" style="text-decoration:none;color:inherit">
+        <img class="card-photo" src="images/klein-matterhorn-view.jpg" alt="Snowy peaks seen from Klein Matterhorn towards Plateau Rosa" loading="lazy" width="1200" height="735">
         <span class="eyebrow">Sunday</span>
         <h3 style="margin-top:4px">Fly home</h3>
-        <p class="small muted">From Malpensa, Linate or Bergamo.</p>
+        <p class="small muted">From Malpensa, Linate or Bergamo, with the Alps out the window.</p>
       </a>
     </div>
   </div>
@@ -400,6 +441,12 @@ main { max-width: 680px; margin: 0 auto; }
       <div class="row"><button class="btn primary sm" id="installBtn" hidden>Install app</button></div>
     </div>
   </div>
+
+  <details class="credits">
+    <summary>Photo credits</summary>
+    <p>Photos from Wikimedia Commons, resized for the web. Thank you to the photographers.</p>
+    <ul id="creditList"></ul>
+  </details>
 </section>
 
 <!-- ================= PLAN ================= -->
@@ -419,6 +466,8 @@ main { max-width: 680px; margin: 0 auto; }
   <div class="section">
     <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Basecamp</h2></div>
     <div class="card raised stack">
+      <img class="card-photo" style="margin-bottom:2px" src="images/valtournenche.jpg" alt="Valtournenche village seen from the slopes above, with the valley behind" loading="lazy" width="1200" height="800">
+      <p class="small muted" style="margin-top:-6px">Valtournenche village. For photos of the chalet itself, see the listing.</p>
       <div class="row" style="justify-content:space-between">
         <div>
           <span class="eyebrow">Shortlisted cabin</span>
@@ -469,6 +518,10 @@ main { max-width: 680px; margin: 0 auto; }
     <span class="eyebrow">The main event</span>
     <h2 style="font-size:2rem">Breithorn West</h2>
     <p>The highest of the Breithorn's summits and one of the most approachable 4,000 m peaks in the Alps. From the Italian side, lifts carry us from Breuil-Cervinia to Testa Grigia at 3,480 m. From there it's a roped glacier walk across the Plateau Rosa, then one steady snow slope to the summit ridge, with the Matterhorn next door the whole way.</p>
+    <figure class="figure">
+      <img src="images/climbers-summit.jpg" alt="Climbers walking in a line up the final snow slope of the Breithorn as clouds roll over the ridge" loading="lazy" width="1200" height="780">
+      <figcaption>The final slope to the summit ridge. Expect company on a good day.</figcaption>
+    </figure>
   </div>
 
   <div class="facts">
@@ -484,10 +537,18 @@ main { max-width: 680px; margin: 0 auto; }
       <div class="chart-wrap" id="profile"></div>
       <p class="small muted" style="margin-top:6px">Approximate profile from Testa Grigia. The real track depends on conditions and the guides.</p>
     </div>
+    <div class="pair">
+      <figure class="figure"><img src="images/rope-team.jpg" alt="Two climbers roped together on the summit ridge" loading="lazy" width="1200" height="900"><figcaption>Roped up near the top</figcaption></figure>
+      <figure class="figure"><img src="images/summit-ridge.jpg" alt="A trail of footsteps along the Breithorn's narrow snow ridge" loading="lazy" width="1200" height="900"><figcaption>The summit ridge</figcaption></figure>
+    </div>
   </div>
 
   <div class="section">
     <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Up by lift</h2></div>
+    <figure class="figure">
+      <img src="images/plateau-rosa-lift.jpg" alt="The cable car to Plateau Rosa passing above the Cime Bianche lake, with the Matterhorn in the distance" loading="lazy" width="1200" height="847">
+      <figcaption>The big cable car from Cime Bianche up to Plateau Rosa.</figcaption>
+    </figure>
     <div class="card lifts">
       <div class="lift"><span class="alt">2,050</span><span><b>Breuil-Cervinia</b> · lift station, meet here</span></div>
       <div class="lift"><span class="alt">2,555</span><span><b>Plan Maison</b> · change</span></div>
@@ -611,6 +672,7 @@ main { max-width: 680px; margin: 0 auto; }
   <div id="pane-photos" class="section" hidden>
     <div class="row" style="justify-content:space-between">
       <div class="seg" role="group" aria-label="Albums" id="albumSeg">
+        <button type="button" data-album="inspo">Inspiration</button>
         <button type="button" data-album="prep">Training</button>
         <button type="button" data-album="trip">The trip</button>
       </div>
@@ -735,20 +797,23 @@ main { max-width: 680px; margin: 0 auto; }
   $$("#weekSeg button").forEach(b => b.addEventListener("click", () => { planWeek = b.dataset.week; renderDays(); }));
 
   const ACTIVITIES = [
-    { t: "Lago Blu", where: "Breuil-Cervinia", time: "30 min walk", alt: "2,200 m", d: "Small lake with the classic Matterhorn reflection on a calm morning. Good for an arrival-day leg stretch." },
-    { t: "Gouffre des Busserailles", where: "Valtournenche", time: "1 h", alt: "1,678 m", d: "A 100 m long gorge carved by the Marmore torrent, walked on wooden walkways down to a waterfall. Small entry fee, season starts in June." },
-    { t: "Plateau Rosa & Testa Grigia", where: "Cervinia lifts", time: "half day", alt: "3,480 m", d: "Ride up to where summit day starts. Coffee at the hut, watch the summer skiers, and let your body meet the thin air." },
-    { t: "Over the border to Zermatt", where: "Matterhorn Alpine Crossing", time: "full day", alt: "3,883 m", d: "Lift from Testa Grigia across the glacier to Klein Matterhorn, then down to Zermatt for lunch. Bring a passport or ID card." },
-    { t: "Cime Bianche lakes", where: "above Cervinia", time: "2–3 h", alt: "2,800 m", d: "Take the lift up, then walk down past glacial lakes to Plan Maison. Snow patches likely in June." },
-    { t: "Rifugio Barmasse & Lago di Cignana", where: "Valtournenche", time: "3–4 h", alt: "2,169 m", d: "Hike to a big turquoise reservoir and a hut lunch, straight from the cabin's side of the valley." },
+    { t: "Lago Blu", img: "lago-blu", where: "Breuil-Cervinia", time: "30 min walk", alt: "2,200 m", d: "Small lake with the classic Matterhorn reflection on a calm morning. Good for an arrival-day leg stretch." },
+    { t: "Gouffre des Busserailles", img: "gouffre", where: "Valtournenche", time: "1 h", alt: "1,678 m", d: "A 100 m long gorge carved by the Marmore torrent, walked on wooden walkways down to a waterfall. Small entry fee, season starts in June." },
+    { t: "Plateau Rosa & Testa Grigia", img: "plateau-rosa-lift", where: "Cervinia lifts", time: "half day", alt: "3,480 m", d: "Ride up to where summit day starts. Coffee at the hut, watch the summer skiers, and let your body meet the thin air." },
+    { t: "Over the border to Zermatt", img: "klein-matterhorn-view", where: "Matterhorn Alpine Crossing", time: "full day", alt: "3,883 m", d: "Lift from Testa Grigia across the glacier to Klein Matterhorn, then down to Zermatt for lunch. Bring a passport or ID card." },
+    { t: "Cime Bianche lakes", img: "cime-bianche", where: "above Cervinia", time: "2–3 h", alt: "2,800 m", d: "Take the lift up, then walk down past glacial lakes to Plan Maison. Snow patches likely in June." },
+    { t: "Rifugio Barmasse & Lago di Cignana", img: "cignana", where: "Valtournenche", time: "3–4 h", alt: "2,169 m", d: "Hike to a big turquoise reservoir and a hut lunch, straight from the cabin's side of the valley." },
     { t: "Via ferrata or rock climbing", where: "Valtournenche", time: "half day", alt: "varies", d: "For anyone who wants more adrenaline. Book a guide; good chance to practise with harness and helmet." },
     { t: "Rainy day: Aosta", where: "45 min drive", time: "full day", alt: "580 m", d: "Roman town, castles along the valley, Fontina cheese and local wine tasting (Petite Arvine, Fumin)." }
   ];
   function renderActivities() {
     $("#activities").innerHTML = ACTIVITIES.map(a => `<div class="card activity">
-      <div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(a.t)}</h3><span class="small muted">${esc(a.where)}</span></div>
-      <p class="small">${esc(a.d)}</p>
-      <div class="meta"><span>Time <b>${esc(a.time)}</b></span><span>High point <b>${esc(a.alt)}</b></span></div></div>`).join("");
+      ${a.img ? `<img class="thumb" src="images/${a.img}.jpg" alt="" loading="lazy" width="88" height="88">` : `<span class="thumb blank" aria-hidden="true"><span class="blaze"><i></i><i></i><i></i></span></span>`}
+      <div class="activity-body">
+        <div><h3>${esc(a.t)}</h3><span class="small muted">${esc(a.where)}</span></div>
+        <p class="small">${esc(a.d)}</p>
+        <div class="meta"><span>Time <b>${esc(a.time)}</b></span><span>High point <b>${esc(a.alt)}</b></span></div>
+      </div></div>`).join("");
   }
 
   const MILESTONES = [
@@ -967,21 +1032,43 @@ main { max-width: 680px; margin: 0 auto; }
     simpleVotes[k] = simpleVotes[k] === i ? undefined : i; store.set("simple", simpleVotes); renderSimple(k); toast("Vote saved");
   });
 
+  /* ---------------- photo credits (Wikimedia Commons) ---------------- */
+  const CREDITS = [
+    ["breithorn-dome", "Breithorn summit dome", "Ka23 13", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Breithorn_20190717_0925.jpg"],
+    ["climbers-summit", "Climbers on the summit slope", "Jeffrey Pang", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0", "https://commons.wikimedia.org/wiki/File:Climbers_heading_to_the_summit_of_Breithorn.jpg"],
+    ["rope-team", "Rope team on the ridge", "Victoria Lunyak", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/", "https://commons.wikimedia.org/wiki/File:Breithorn_traverse.jpg"],
+    ["summit-ridge", "Breithorn summit ridge", "Victoria Lunyak", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Breithorn_mountain_ridge.jpg"],
+    ["plateau-rosa-lift", "Cable car to Plateau Rosa", "Rufus46", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", "https://commons.wikimedia.org/wiki/File:Seilbahn_zum_Plateau_Rosa_Breuil-Cervinia-2.jpg"],
+    ["klein-matterhorn-view", "View from Klein Matterhorn", "qwesy qwesy", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0", "https://commons.wikimedia.org/wiki/File:View_from_Klein_Matterhorn_3883_m_to_Plateau_Rosa_Testa_Grigia_3480_m_-_panoramio.jpg"],
+    ["cime-bianche", "Cime Bianche lakes from Plateau Rosa", "Rufus46", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", "https://commons.wikimedia.org/wiki/File:Blick_vom_Plateau_Rosa_Breuil-Cervinia-4.jpg"],
+    ["lago-blu", "Lago Blu and the Matterhorn", "Tiia Monto", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Lago_Blu_-_Matterhorn.jpg"],
+    ["cervinia", "Breuil-Cervinia", "Tiia Monto", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Matterhorn_-_Breuil-Cervinia.jpg"],
+    ["valtournenche", "Valtournenche", "Guillaume Baviere", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0", "https://commons.wikimedia.org/wiki/File:Panor_Valtournenche_abc1.jpg"],
+    ["gouffre", "Gouffre des Busserailles", "Zairon", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Singlin_Gouffres_de_Busserailles_19.jpg"],
+    ["cignana", "Lago di Cignana", "Tiia Monto", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Lago_di_Cignana.jpg"],
+    ["milan-navigli", "Naviglio Grande at night", "Zairon", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0", "https://commons.wikimedia.org/wiki/File:Milano_Naviglio_Grande_bei_Nacht_1.jpg"],
+    ["matterhorn", "Matterhorn from Breuil-Cervinia", "Rufus46", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", "https://commons.wikimedia.org/wiki/File:Matterhorn_Breuil-Cervinia-2.jpg"]
+  ];
+  $("#creditList").innerHTML = CREDITS.map(([, t, a, l, lu, p]) => `<li><a href="${p}" target="_blank" rel="noopener">${esc(t)}</a> by ${esc(a)}, <a href="${lu}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("");
+
   /* ---------------- photos ---------------- */
-  let album = "prep";
+  let album = "inspo";
+  const INSPO = ["breithorn-dome", "lago-blu", "climbers-summit", "cervinia", "plateau-rosa-lift", "summit-ridge", "gouffre", "cignana", "cime-bianche", "rope-team", "valtournenche", "milan-navigli"];
   const PHOTOS = {
+    inspo: [],
     prep: [["ph-1", "Laura · stair repeats"], ["ph-3", "Tom · Sunday long run"], ["ph-2", "Jussi · test-packing"], ["ph-6", "Ben · new boots"]],
     trip: []
   };
-  const added = { prep: [], trip: [] };
+  const added = { inspo: [], prep: [], trip: [] };
   function addPhoto(src, cap) { added[album].unshift([src, cap]); renderPhotos(); }
   function renderPhotos() {
     $$("#albumSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.album === album));
     const mine = added[album].map(([src, cap]) => `<div class="photo"><img src="${src}" alt="${esc(cap)}"><span class="cap">${esc(cap)}</span></div>`);
     const base = PHOTOS[album].map(([cls, cap]) => `<div class="photo ${cls}"><span class="cap">${esc(cap)}<br><span style="opacity:.75">example</span></span></div>`);
     const empty = album === "trip" && !mine.length ? [`<div class="photo ph-5"><span class="cap">Summit photos land here in June</span></div>`] : [];
-    $("#photoGrid").innerHTML = `<label class="photo add" for="photoInput"><b>+</b>Add photos</label>` + [...mine, ...base, ...empty].join("");
-    $("#photoCount").textContent = `${mine.length + base.length} photos`;
+    const inspo = album === "inspo" ? INSPO.map(k => { const c = CREDITS.find(x => x[0] === k); return `<div class="photo"><img src="images/${k}.jpg" alt="${esc(c[1])}" loading="lazy"><span class="cap">${esc(c[1])}</span></div>`; }) : [];
+    $("#photoGrid").innerHTML = `<label class="photo add" for="photoInput"><b>+</b>Add photos</label>` + [...mine, ...inspo, ...base, ...empty].join("");
+    $("#photoCount").textContent = `${mine.length + base.length + inspo.length} photos`;
   }
   $$("#albumSeg button").forEach(b => b.addEventListener("click", () => { album = b.dataset.album; renderPhotos(); }));
   $("#photoInput").addEventListener("change", e => {

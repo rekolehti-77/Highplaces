@@ -27,8 +27,17 @@ It's a static site with no build step: `index.html`, `manifest.webmanifest`, `sw
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. To try it on phones, publish with GitHub Pages
-(Settings → Pages → Deploy from branch) and share the URL.
+Then open <http://localhost:8000>.
+
+## Put it online with GitHub Pages
+
+1. On GitHub, open the repo → **Settings** → **Pages**.
+2. Under *Build and deployment*, set **Source** to *Deploy from a branch*.
+3. Choose branch **`claude/eager-meitner-s89c0r`** and folder **`/ (root)`**, then **Save**.
+4. After a minute the site is live at **https://rekolehti-77.github.io/Highplaces/**.
+   Open it on your phone and use *Add to Home Screen*.
+
+The repository is public, so the site is public too: anyone with the link can read it.
 
 ## Making it real (next steps)
 
@@ -38,6 +47,13 @@ Then open <http://localhost:8000>. To try it on phones, publish with GitHub Page
    once the app is added to the home screen).
 3. **Invite-only access**: a single invite link plus a name picker is probably enough for a friends' trip.
 4. Car-pool board, cost split, and a live weather/conditions card for summit week.
+
+## Photo credits
+
+Photos are from Wikimedia Commons, resized for the web. Full list with links in
+[`images/credits.json`](images/credits.json) and on the app's Basecamp tab:
+Ka23 13, Jeffrey Pang, Victoria Lunyak, Rufus46, qwesy qwesy, Tiia Monto, Guillaume Baviere, Zairon
+(CC BY 2.0 / 3.0, CC BY-SA 3.0 / 4.0, CC0).
 
 ## Sources used for the content
 
