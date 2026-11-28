@@ -266,7 +266,22 @@ main { max-width: 680px; margin: 0 auto; }
 .channels button[aria-pressed="true"] { background: var(--granite); border-color: var(--granite); color: var(--snow); }
 .channels .unread { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: .7rem; line-height: 18px; text-align: center; }
 .thread { display: grid; gap: 12px; }
-.msg { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
+.msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: start; }
+.msg-main { display: grid; gap: 5px; justify-items: start; min-width: 0; }
+.msg.me .msg-main { justify-items: end; }
+.bubble { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msg.open .bubble { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 2px; }
+.rx { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--paper); color: var(--granite); border-radius: 999px; padding: 2px 9px; font-size: .9rem; line-height: 1.5; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rx span { font: 600 .74rem var(--f-data); font-variant-numeric: tabular-nums; }
+.rx.mine { background: color-mix(in srgb, var(--accent) 14%, var(--paper)); border-color: var(--accent); }
+.msg-actions { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; max-width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 4px; box-shadow: var(--shadow); }
+.msg-actions button { border: 0; background: transparent; color: var(--granite); font-size: 1.25rem; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; }
+.msg-actions button:hover { background: var(--ice); }
+.msg-actions .del { width: auto; padding: 0 12px; font-size: .82rem; font-weight: 700; color: var(--danger); }
+.msg-actions.confirm { gap: 8px; padding: 8px 10px; }
+.msg-actions.confirm span { font-size: .86rem; font-weight: 600; flex-basis: 100%; }
+.msg-actions.confirm button { width: auto; height: 34px; padding: 0 14px; font-size: .84rem; font-weight: 700; border: 1px solid var(--line); }
+.msg-actions.confirm .danger { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
 .msg .avatar { width: 32px; height: 32px; }
 .bubble { background: var(--paper); border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; padding: 8px 12px; min-width: 0; overflow-wrap: anywhere; }
 .bubble .who { font-weight: 700; font-size: .82rem; display: flex; gap: 8px; align-items: baseline; }
@@ -276,8 +291,8 @@ main { max-width: 680px; margin: 0 auto; }
 .msg.me .bubble { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); border-radius: 14px 4px 14px 14px; max-width: 85%; }
 .msg.me .bubble .who time { color: inherit; opacity: .8; }
 .msg .bubble img { display: block; margin-top: 6px; border-radius: 10px; max-height: 220px; }
-.reactions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-.reactions span { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: var(--ice); color: var(--granite); }
+.reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+.chat-hint { margin-top: -6px; }
 .composer { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px); display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: end; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 6px; box-shadow: var(--shadow); }
 .composer textarea { border: 0; resize: none; background: transparent; font: inherit; padding: 8px 4px; min-height: 40px; max-height: 120px; color: var(--granite); outline: none; }
 .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--ice); display: grid; place-items: center; cursor: pointer; color: var(--granite); }
@@ -674,6 +689,7 @@ body.locked { overflow: hidden; }
   <div id="pane-chat" class="section">
     <div class="card stack notif" id="notifCard" hidden></div>
     <div class="channels" id="channels" role="group" aria-label="Channels"></div>
+    <p class="small muted chat-hint">Tap a message to react. Hold a reaction to see who sent it.</p>
     <div class="thread" id="thread"></div>
     <label class="chk announce-opt" id="announceOpt" for="announceBox" hidden><input type="checkbox" id="announceBox"> Send as announcement: notifies everyone, even if they muted this channel</label>
     <form class="composer" id="composer" autocomplete="off">
@@ -1087,23 +1103,97 @@ body.locked { overflow: hidden; }
     updateBadges();
   }
   const fmtTime = iso => { const d = new Date(iso), now = new Date(); const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; return (now - d < 6 * 864e5 ? WD[d.getDay()] : `${d.getDate()}.${d.getMonth() + 1}.`) + " " + hm; };
-  function renderThread() {
-    if (LIVE) {
-      const list = messages.filter(m => m.channel === curChan);
-      $("#thread").innerHTML = list.length ? list.map(x => {
-        const mine = me && x.userId === me.id, who = x.user || "Former member";
-        const img = x.photoId ? `<a href="${photoUrl(x.photoId)}" target="_blank" rel="noopener"><img src="${photoUrl(x.photoId)}" alt="Photo from ${esc(who)}" loading="lazy"></a>` : "";
-        return `<div class="msg${mine ? " me" : ""}${x.announce ? " announce" : ""}">${avatar(who)}<div class="bubble"><div class="who">${x.announce ? "📣 " : ""}${esc(mine ? "You" : who)}<time>${esc(fmtTime(x.at))}</time></div>${x.body ? `<div>${esc(x.body)}</div>` : ""}${img}</div></div>`;
-      }).join("") : `<p class="small muted">No messages in ${esc(CHANNELS.find(c => c.id === curChan).name)} yet. Say hello.</p>`;
-      return;
-    }
-    const msgs = [...BASE_MSGS[curChan], ...(myMsgs[curChan] || [])];
-    $("#thread").innerHTML = msgs.map((x, i) => {
-      const me = x.w === "You";
-      const img = x.img ? (sessionImgs[x.img] ? `<img src="${sessionImgs[x.img]}" alt="Shared photo">` : `<span class="small" style="opacity:.8">[photo]</span>`) : "";
-      return `<div class="msg${me ? " me" : ""}">${avatar(x.w)}<div class="bubble"><div class="who">${esc(x.w)}<time>${esc(x.t)}</time></div>${x.m ? `<div>${esc(x.m)}</div>` : ""}${img}${x.r ? `<div class="reactions">${x.r.map(r => `<span>${esc(r)}</span>`).join("")}</div>` : ""}</div></div>`;
-    }).join("");
+  /* reactions + host delete */
+  const RX = ["👍", "❤️", "😂", "🎉", "🙌", "💪", "🏔️"];
+  let openMsg = null, confirmDel = null;
+  const demoRx = {}, demoDeleted = new Set();
+  const DEMO_NAMES = ["Anna", "Tom", "Sara", "Mika", "Laura", "Ben", "Jussi", "Kati"];
+  function seedDemoRx(key, r) {
+    if (demoRx[key]) return demoRx[key];
+    demoRx[key] = [];
+    (r || []).forEach(s => { const [e, n] = s.split(" "); for (let i = 0; i < +n; i++) demoRx[key].push({ emoji: e, user: DEMO_NAMES[i % DEMO_NAMES.length], userId: -1 - i }); });
+    return demoRx[key];
   }
+  function aggRx(list, myId) {
+    const m = new Map();
+    for (const r of list || []) {
+      if (!m.has(r.emoji)) m.set(r.emoji, { emoji: r.emoji, count: 0, mine: false, names: [] });
+      const a = m.get(r.emoji); a.count++; a.names.push(r.userId === myId ? "You" : r.user); if (r.userId === myId) a.mine = true;
+    }
+    return [...m.values()];
+  }
+  // one shape for live and demo messages
+  function threadItems() {
+    if (LIVE) return messages.filter(m => m.channel === curChan).map(x => {
+      const who = x.user || "Former member";
+      return { key: "m" + x.id, id: x.id, mine: !!(me && x.userId === me.id), who, time: fmtTime(x.at), body: x.body, announce: x.announce,
+        img: x.photoId ? `<a href="${photoUrl(x.photoId)}" target="_blank" rel="noopener"><img src="${photoUrl(x.photoId)}" alt="Photo from ${esc(who)}" loading="lazy"></a>` : "",
+        reactions: x.reactions || [], myId: me ? me.id : null, canDelete: !!(me && me.isHost) };
+    });
+    return [...BASE_MSGS[curChan], ...(myMsgs[curChan] || [])].map((x, i) => ({ key: `d-${curChan}-${i}`, mine: x.w === "You", who: x.w, time: x.t, body: x.m,
+      img: x.img ? (sessionImgs[x.img] ? `<img src="${sessionImgs[x.img]}" alt="Shared photo">` : `<span class="small" style="opacity:.8">[photo]</span>`) : "",
+      reactions: seedDemoRx(`d-${curChan}-${i}`, x.r), myId: 0, canDelete: true })).filter(n => !demoDeleted.has(n.key));
+  }
+  function actionsHtml(n) {
+    if (confirmDel === n.key) return `<div class="msg-actions confirm" role="group" aria-label="Confirm delete"><span>Delete this message for everyone?</span><button type="button" data-delcancel>Cancel</button><button type="button" class="danger" data-delyes>Delete</button></div>`;
+    return `<div class="msg-actions" role="group" aria-label="React to this message">${RX.map(e => `<button type="button" data-react="${e}" aria-label="React with ${e}">${e}</button>`).join("")}${n.canDelete ? `<button type="button" class="del" data-delmsg>Delete</button>` : ""}</div>`;
+  }
+  function renderThread() {
+    const items = threadItems();
+    if (openMsg && !items.some(n => n.key === openMsg)) { openMsg = null; confirmDel = null; }
+    $("#thread").innerHTML = items.length ? items.map(n => {
+      const rx = aggRx(n.reactions, n.myId), open = openMsg === n.key;
+      return `<div class="msg${n.mine ? " me" : ""}${n.announce ? " announce" : ""}${open ? " open" : ""}" data-key="${n.key}">${avatar(n.who)}<div class="msg-main">
+        <div class="bubble" tabindex="0" aria-expanded="${open}"><div class="who">${n.announce ? "📣 " : ""}${esc(n.mine ? "You" : n.who)}<time>${esc(n.time)}</time></div>${n.body ? `<div>${esc(n.body)}</div>` : ""}${n.img}</div>
+        ${rx.length ? `<div class="reactions">${rx.map(r => `<button type="button" class="rx${r.mine ? " mine" : ""}" data-react="${r.emoji}" data-names="${esc(r.names.join(", "))}" aria-pressed="${r.mine}" aria-label="${r.emoji} ${r.count}: ${esc(r.names.join(", "))}">${r.emoji}<span>${r.count}</span></button>`).join("")}</div>` : ""}
+        ${open ? actionsHtml(n) : ""}</div></div>`;
+    }).join("") : `<p class="small muted">No messages in ${esc(CHANNELS.find(c => c.id === curChan).name)} yet. Say hello.</p>`;
+  }
+  async function toggleReaction(key, emoji) {
+    if (LIVE) {
+      const msg = messages.find(m => "m" + m.id === key); if (!msg) return;
+      try { const r = await api(`/api/messages/${msg.id}/reactions`, { method: "POST", body: { emoji } }); msg.reactions = r.reactions; }
+      catch (err) { toast(err.message); }
+    } else {
+      const list = demoRx[key] || (demoRx[key] = []), i = list.findIndex(r => r.userId === 0 && r.emoji === emoji);
+      if (i >= 0) list.splice(i, 1); else list.push({ emoji, user: "You", userId: 0 });
+    }
+    renderThread();
+  }
+  async function deleteMessage(key) {
+    if (LIVE) {
+      const msg = messages.find(m => "m" + m.id === key); if (!msg) return;
+      try { await api(`/api/messages/${msg.id}`, { method: "DELETE" }); messages = messages.filter(m => m !== msg); }
+      catch (err) { toast(err.message); return; }
+    } else demoDeleted.add(key);
+    openMsg = null; confirmDel = null; renderThread(); renderChannels(); toast("Message deleted");
+  }
+  let pressTimer = null, longPressed = false;
+  $("#thread").addEventListener("pointerdown", e => {
+    const chip = e.target.closest(".rx"); if (!chip) return;
+    longPressed = false;
+    pressTimer = setTimeout(() => { longPressed = true; toast(`${chip.textContent.replace(/\d+$/, "").trim()} ${chip.dataset.names}`); }, 450);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => $("#thread").addEventListener(t, () => clearTimeout(pressTimer)));
+  $("#thread").addEventListener("contextmenu", e => { if (e.target.closest(".rx")) e.preventDefault(); });
+  $("#thread").addEventListener("click", e => {
+    const row = e.target.closest(".msg"); if (!row) return;
+    const key = row.dataset.key;
+    const react = e.target.closest("[data-react]");
+    if (react) {
+      if (react.classList.contains("rx") && longPressed) { longPressed = false; return; }
+      if (!react.classList.contains("rx")) openMsg = null;
+      toggleReaction(key, react.dataset.react); return;
+    }
+    if (e.target.closest("[data-delmsg]")) { confirmDel = key; renderThread(); return; }
+    if (e.target.closest("[data-delcancel]")) { confirmDel = null; renderThread(); return; }
+    if (e.target.closest("[data-delyes]")) { deleteMessage(key); return; }
+    if (e.target.closest(".bubble") && !e.target.closest("a")) { openMsg = openMsg === key ? null : key; confirmDel = null; renderThread(); }
+  });
+  $("#thread").addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("bubble")) { e.preventDefault(); e.target.click(); }
+    if (e.key === "Escape" && openMsg) { openMsg = null; confirmDel = null; renderThread(); }
+  });
   $("#channels").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; curChan = b.dataset.ch; renderChannels(); renderThread(); });
   const nowStamp = () => { const d = new Date(); return `${WD[d.getDay()]} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
@@ -1302,6 +1392,10 @@ body.locked { overflow: hidden; }
     es.addEventListener("open", () => { if (opened) catchUp().catch(() => {}); opened = true; });
     es.addEventListener("message", e => addMessage(JSON.parse(e.data)));
     es.addEventListener("message-deleted", e => { const { id } = JSON.parse(e.data); messages = messages.filter(m => m.id !== id); renderThread(); renderChannels(); });
+    es.addEventListener("reactions", e => {
+      const { messageId, reactions } = JSON.parse(e.data), m = messages.find(x => x.id === messageId);
+      if (m) { m.reactions = reactions; if (m.channel === curChan) renderThread(); }
+    });
     es.addEventListener("votes", () => loadVotes().catch(() => {}));
     es.addEventListener("people", () => loadPeople().catch(() => {}));
     es.addEventListener("photo", e => { const p = JSON.parse(e.data); if (livePhotos[p.album] && !livePhotos[p.album].some(x => x.id === p.id)) { livePhotos[p.album].unshift(p); renderPhotos(); } });

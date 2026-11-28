@@ -77,6 +77,13 @@ async function migrate() {
       created_at timestamptz NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS messages_channel_id ON messages (channel, id);
+    CREATE TABLE IF NOT EXISTS reactions (
+      message_id int NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+      user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      emoji text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (message_id, user_id, emoji)
+    );
     CREATE TABLE IF NOT EXISTS votes (
       poll text NOT NULL,
       option text NOT NULL DEFAULT '',
@@ -212,7 +219,11 @@ app.get("/api/people", wrap(auth), wrap(async (req, res) => {
   res.json(r.rows.map(publicUser));
 }));
 
-const MSG_SELECT = `SELECT m.id, m.channel, m.body, m.photo_id AS "photoId", m.announce, m.created_at AS "at", u.name AS "user", m.user_id AS "userId"
+const REACTIONS = ["👍", "❤️", "😂", "🎉", "🙌", "💪", "🏔️"];
+const RX_SELECT = `(SELECT coalesce(json_agg(json_build_object('emoji', r.emoji, 'userId', r.user_id, 'user', ru.name) ORDER BY r.created_at), '[]'::json)
+                    FROM reactions r JOIN users ru ON ru.id = r.user_id WHERE r.message_id = m.id)`;
+const MSG_SELECT = `SELECT m.id, m.channel, m.body, m.photo_id AS "photoId", m.announce, m.created_at AS "at", u.name AS "user", m.user_id AS "userId",
+                           ${RX_SELECT} AS reactions
                     FROM messages m LEFT JOIN users u ON u.id = m.user_id`;
 
 app.get("/api/messages", wrap(auth), wrap(async (req, res) => {
@@ -243,11 +254,28 @@ app.post("/api/messages", limit(30, 60000), wrap(auth), express.json({ limit: "1
   }).catch(e => console.warn(e));
 }));
 
+// Only the host can delete messages. A photo attached in chat goes with its message.
 app.delete("/api/messages/:id", wrap(auth), wrap(async (req, res) => {
-  const r = await db.query("DELETE FROM messages WHERE id = $1 AND (user_id = $2 OR $3) RETURNING id", [Number(req.params.id), req.user.id, req.user.is_host]);
-  if (!r.rows[0]) return res.status(404).json({ error: "Message not found, or it isn't yours." });
+  if (!req.user.is_host) return res.status(403).json({ error: "Only the host can delete messages." });
+  const r = await db.query("DELETE FROM messages WHERE id = $1 RETURNING id, photo_id", [Number(req.params.id)]);
+  if (!r.rows[0]) return res.status(404).json({ error: "That message is already gone." });
+  if (r.rows[0].photo_id) await db.query("DELETE FROM photos WHERE id = $1 AND album = 'chat'", [r.rows[0].photo_id]);
   broadcast("message-deleted", { id: r.rows[0].id });
   res.json({ ok: true });
+}));
+
+// Toggle one emoji reaction for the current user. No push notification: reactions shouldn't ping phones.
+app.post("/api/messages/:id/reactions", limit(60, 60000), wrap(auth), express.json({ limit: "1kb" }), wrap(async (req, res) => {
+  const id = Number(req.params.id), emoji = String(req.body.emoji || "");
+  if (!REACTIONS.includes(emoji)) return res.status(400).json({ error: "Pick one of the reaction emoji." });
+  const exists = await db.query("SELECT 1 FROM messages WHERE id = $1", [id]);
+  if (!exists.rows[0]) return res.status(404).json({ error: "That message was deleted." });
+  const del = await db.query("DELETE FROM reactions WHERE message_id = $1 AND user_id = $2 AND emoji = $3 RETURNING 1", [id, req.user.id, emoji]);
+  if (!del.rows[0]) await db.query("INSERT INTO reactions (message_id, user_id, emoji) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [id, req.user.id, emoji]);
+  const r = await db.query(`SELECT ${RX_SELECT} AS reactions FROM messages m WHERE m.id = $1`, [id]);
+  const payload = { messageId: id, reactions: r.rows[0].reactions };
+  broadcast("reactions", payload);
+  res.json(payload);
 }));
 
 app.get("/api/polls", wrap(auth), wrap(async (req, res) => {
