@@ -19,6 +19,21 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || new URL(APP_URL).origin)
 if (!DATABASE_URL) { console.error("DATABASE_URL is not set. Add a Postgres database and reference it."); process.exit(1); }
 if (!INVITE_CODE) { console.error("INVITE_CODE is not set. Choose a code your friends will use to join."); process.exit(1); }
 
+// Say where we're connecting (never the password), and catch a half-empty Railway reference early.
+{
+  let u = null;
+  try { u = new URL(DATABASE_URL); } catch {}
+  const host = u ? u.hostname : "", db = u ? u.pathname.replace(/^\//, "") : "", user = u ? decodeURIComponent(u.username) : "";
+  console.log(`database: host=${host || "(empty)"} port=${(u && u.port) || "5432"} db=${db || "(empty)"} user=${user || "(empty)"} password=${u && u.password ? "set" : "(empty)"}`);
+  const missing = [!host && "host", !db && "database name", !user && "user", !(u && u.password) && "password"].filter(Boolean);
+  if (missing.length) {
+    console.error(`DATABASE_URL is incomplete: ${missing.join(", ")} missing. ` +
+      "On Railway this usually means the Postgres service's own variables (PGUSER, POSTGRES_PASSWORD, PGDATABASE, DATABASE_URL) were changed or removed. " +
+      "Fix them, or add a fresh Postgres database and set DATABASE_URL to ${{Postgres.DATABASE_URL}}.");
+    process.exit(1);
+  }
+}
+
 const CHANNELS = ["general", "logistics", "gear", "training", "milan"];
 const ALBUMS = ["prep", "trip", "chat"];
 const POLLS = {
@@ -327,7 +342,19 @@ app.use((err, req, res, next) => {
 });
 
 /* ------------------------------------------------------------------ start */
+async function waitForDb(tries = 10) {
+  for (let i = 1; ; i++) {
+    try { await db.query("SELECT 1"); return; }
+    catch (e) {
+      if (i >= tries) throw e;
+      console.warn(`database not reachable yet (${e.code || e.message}), retry ${i}/${tries - 1} in 3 s`);
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
+}
+
 (async () => {
+  await waitForDb();
   await migrate();
   VAPID = await vapidKeys();
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || APP_URL, VAPID.publicKey, VAPID.privateKey);
