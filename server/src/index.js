@@ -99,6 +99,8 @@ async function migrate() {
       auth text NOT NULL,
       created_at timestamptz NOT NULL DEFAULT now()
     );
+    -- added later: the host can mark someone as not coming (frees their bed, their votes stop counting)
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS coming boolean NOT NULL DEFAULT true;
   `);
 }
 
@@ -116,7 +118,7 @@ async function vapidKeys() {
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const safeEq = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
-const publicUser = u => ({ id: u.id, name: u.name, isHost: u.is_host, arrival: u.arrival });
+const publicUser = u => ({ id: u.id, name: u.name, isHost: u.is_host, arrival: u.arrival, coming: u.coming !== false });
 
 const app = express();
 app.disable("x-powered-by");
@@ -217,6 +219,18 @@ app.patch("/api/me", wrap(auth), express.json({ limit: "4kb" }), wrap(async (req
 app.get("/api/people", wrap(auth), wrap(async (req, res) => {
   const r = await db.query("SELECT * FROM users ORDER BY is_host DESC, created_at");
   res.json(r.rows.map(publicUser));
+}));
+
+// Host only: mark someone as coming / not coming. Reversible; the person keeps access to the app.
+app.patch("/api/people/:id", wrap(auth), express.json({ limit: "1kb" }), wrap(async (req, res) => {
+  if (!req.user.is_host) return res.status(403).json({ error: "Only the host can change who's coming." });
+  const id = Number(req.params.id);
+  if (typeof req.body.coming !== "boolean") return res.status(400).json({ error: "Say whether they're coming." });
+  if (id === req.user.id) return res.status(400).json({ error: "You're the host, you're coming!" });
+  const r = await db.query("UPDATE users SET coming = $1 WHERE id = $2 RETURNING *", [req.body.coming, id]);
+  if (!r.rows[0]) return res.status(404).json({ error: "That person isn't in the group." });
+  broadcast("people", {});
+  res.json(publicUser(r.rows[0]));
 }));
 
 const REACTIONS = ["👍", "❤️", "😂", "🎉", "🙌", "💪", "🏔️"];

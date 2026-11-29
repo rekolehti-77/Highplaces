@@ -352,6 +352,12 @@ main { max-width: 680px; margin: 0 auto; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- live mode ---------- */
+button.person { font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.person[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.person.out { opacity: .6; }
+.out-list { align-items: center; }
+.person-panel { gap: 10px; font-size: .9rem; }
+.btn.danger-btn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
 .host-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
 .arrival { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .arrival label { flex-basis: 100%; font-weight: 600; }
@@ -478,6 +484,9 @@ body.locked { overflow: hidden; }
   <div class="section">
     <div class="section-head"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span><h2>Who's in</h2><span class="right chip ghost" id="headcount"></span></div>
     <div class="people" id="peopleList"></div>
+    <div class="card stack person-panel" id="personPanel" hidden></div>
+    <div class="people out-list" id="outList" hidden></div>
+    <p class="small muted" id="outNote" hidden></p>
     <form class="arrival" id="arrivalForm" hidden>
       <label for="arrivalInput" class="small">When do you arrive?</label>
       <input id="arrivalInput" maxlength="40" placeholder="e.g. Wed noon, MXP" autocomplete="off">
@@ -835,12 +844,16 @@ body.locked { overflow: hidden; }
   const myVote = (poll, option) => LIVE
     ? (votes.find(v => v.poll === poll && v.option === option && me && v.userId === me.id) || {}).value
     : poll === "dates" ? myVotes[option] : simpleVotes[poll] == null ? undefined : String(simpleVotes[poll]);
-  const peopleList = () => LIVE ? people.map(p => ({ n: p.name, note: p.arrival || "", host: p.isHost })) : PEOPLE;
+  const peopleList = () => LIVE ? people.map(p => ({ id: p.id, n: p.name, note: p.arrival || "", host: p.isHost, coming: p.coming !== false })) : PEOPLE.map(p => ({ ...p, coming: true }));
+  const comingPeople = () => people.filter(p => p.coming !== false);
+  // people the host marked as not coming: their votes no longer count
+  const activeVotes = () => { const out = new Set(people.filter(p => p.coming === false).map(p => p.id)); return votes.filter(v => !out.has(v.userId)); };
+  let personOpen = null;
 
   function tally(w) {
     if (LIVE) {
       const t = { yes: [], maybe: [], no: [] };
-      votes.filter(v => v.poll === "dates" && v.option === w).forEach(v => t[v.value] && t[v.value].push(v.user));
+      activeVotes().filter(v => v.poll === "dates" && v.option === w).forEach(v => t[v.value] && t[v.value].push(v.user));
       return t;
     }
     const t = { yes: [...BASE_VOTES[w].yes], maybe: [...BASE_VOTES[w].maybe], no: [...BASE_VOTES[w].no] };
@@ -886,13 +899,26 @@ body.locked { overflow: hidden; }
     $("#topDate").textContent = WEEKS[w].label + " ?";
     const tA = tally("A"), tB = tally("B");
     $("#pollMini").textContent = `9–13 June: ${tA.yes.length} yes · 16–20 June: ${tB.yes.length} yes`;
-    const list = peopleList();
-    $("#peopleList").innerHTML = list.length
-      ? list.map(p => `<span class="person">${avatar(p.n)}${esc(p.n)}${p.host ? ' <small class="host-tag">host</small>' : ""} <small>${esc(p.note)}</small></span>`).join("")
-      : `<p class="small muted">Nobody has joined yet. Share the invite link.</p>`;
+    const all = peopleList(), list = all.filter(p => p.coming), out = all.filter(p => !p.coming);
+    const manage = LIVE && me && me.isHost;
+    const chip = p => manage && p.id !== me.id
+      ? `<button type="button" class="person${p.coming ? "" : " out"}" data-pid="${p.id}" aria-expanded="${personOpen === p.id}">${avatar(p.n)}${esc(p.n)} <small>${esc(p.coming ? p.note : "")}</small></button>`
+      : `<span class="person${p.coming ? "" : " out"}">${avatar(p.n)}${esc(p.n)}${p.host ? ' <small class="host-tag">host</small>' : ""} <small>${esc(p.coming ? p.note : "")}</small></span>`;
+    $("#peopleList").innerHTML = list.length ? list.map(chip).join("") : `<p class="small muted">Nobody has joined yet. Share the invite link.</p>`;
+    $("#outList").hidden = !out.length;
+    $("#outList").innerHTML = out.length ? `<span class="small muted">Not coming</span>${out.map(chip).join("")}` : "";
+    const sel = manage && personOpen != null ? all.find(p => p.id === personOpen) : null;
+    $("#personPanel").hidden = !sel;
+    $("#personPanel").innerHTML = !sel ? "" : sel.coming
+      ? `<p><b>${esc(sel.n)}</b> isn't coming? Their bed frees up and their votes stop counting. They keep access to the chat.</p><div class="row"><button type="button" class="btn sm danger-btn" data-setcoming="false">Mark as not coming</button><button type="button" class="btn sm" data-panelclose>Cancel</button></div>`
+      : `<p><b>${esc(sel.n)}</b> is marked as not coming.</p><div class="row"><button type="button" class="btn primary sm" data-setcoming="true">Mark as coming again</button><button type="button" class="btn sm" data-panelclose>Cancel</button></div>`;
     $("#headcount").textContent = `${list.length} of 12 beds`;
     $(".demo-banner").hidden = LIVE;
-    $("#arrivalForm").hidden = !LIVE || !me;
+    const mineRec = LIVE && me ? people.find(p => p.id === me.id) : null, imOut = !!(mineRec && mineRec.coming === false);
+    const hostName = (people.find(p => p.isHost) || {}).name || "the host";
+    $("#outNote").hidden = !imOut;
+    $("#outNote").textContent = imOut ? `${hostName} has marked you as not coming, so no bed is kept for you. Plans changed? Send ${hostName} a message in the chat.` : "";
+    $("#arrivalForm").hidden = !LIVE || !me || imOut;
     if (LIVE && me && document.activeElement !== $("#arrivalInput")) $("#arrivalInput").value = (people.find(p => p.id === me.id) || {}).arrival || "";
   }
 
@@ -974,13 +1000,13 @@ body.locked { overflow: hidden; }
   }
   function renderRopes() {
     if (LIVE) {
-      const by = i => votes.filter(v => v.poll === "guide" && v.value === String(i)).map(v => v.user);
-      const answered = new Set(votes.filter(v => v.poll === "guide").map(v => v.userId));
-      const waiting = people.filter(p => !answered.has(p.id)).map(p => p.name);
+      const by = i => activeVotes().filter(v => v.poll === "guide" && v.value === String(i)).map(v => v.user);
+      const answered = new Set(activeVotes().filter(v => v.poll === "guide").map(v => v.userId));
+      const waiting = comingPeople().filter(p => !answered.has(p.id)).map(p => p.name);
       const groups = [["Want a guide", by(0)], ["Either way", by(1)], ["Independent rope", by(2)]];
       $("#ropes").innerHTML = groups.map(([t, names]) => `<div class="card rope"><span class="eyebrow">${esc(t)} · ${names.length}</span>${names.length ? `<ol>${names.map(n => `<li>${esc(n)}</li>`).join("")}</ol>` : `<p class="small muted">Nobody yet</p>`}</div>`).join("");
       const note = $("#ropeNote");
-      note.hidden = !people.length;
+      note.hidden = !comingPeople().length;
       note.innerHTML = waiting.length ? `Still to answer the <a href="#polls">guide poll</a>: ${waiting.map(esc).join(", ")}.` : "Everyone has answered the guide poll.";
       return;
     }
@@ -1257,7 +1283,7 @@ body.locked { overflow: hidden; }
   function renderDatePoll() {
     const lead = leadingWeek();
     const voters = new Set(); ["A", "B"].forEach(w => { const t = tally(w); [...t.yes, ...t.maybe, ...t.no].forEach(n => voters.add(n)); });
-    $("#pollCount").textContent = `${voters.size} of ${LIVE ? people.length : PEOPLE.length + 1} have voted`;
+    $("#pollCount").textContent = `${voters.size} of ${LIVE ? comingPeople().length : PEOPLE.length + 1} have voted`;
     $("#datePoll").innerHTML = ["A", "B"].map(w => {
       const t = tally(w), n = t.yes.length + t.maybe.length + t.no.length || 1;
       const s = WEEKS[w].start, e = new Date(s); e.setDate(s.getDate() + 4);
@@ -1295,9 +1321,9 @@ body.locked { overflow: hidden; }
   function renderSimple(key) {
     const p = SIMPLE[key], mine = myVote(key, "");
     const counts = LIVE
-      ? p.opts.map((_, i) => votes.filter(v => v.poll === key && v.value === String(i)).length)
+      ? p.opts.map((_, i) => activeVotes().filter(v => v.poll === key && v.value === String(i)).length)
       : p.opts.map(([, c], i) => c + (mine === String(i) ? 1 : 0));
-    const names = i => LIVE ? votes.filter(v => v.poll === key && v.value === String(i)).map(v => v.user) : [];
+    const names = i => LIVE ? activeVotes().filter(v => v.poll === key && v.value === String(i)).map(v => v.user) : [];
     const tot = counts.reduce((a, b) => a + b, 0) || 1;
     $(p.el).innerHTML = p.opts.map(([t], i) => `<button type="button" class="simple-opt" data-k="${key}" data-i="${i}" aria-pressed="${mine === String(i)}"><span>${esc(t)}${names(i).length ? `<span class="voters" style="display:block">${names(i).map(esc).join(", ")}</span>` : ""}</span><span class="data small">${counts[i]}</span><span class="bar-track" aria-hidden="true"><i style="width:${counts[i] / tot * 100}%"></i></span></button>`).join("");
   }
@@ -1392,7 +1418,7 @@ body.locked { overflow: hidden; }
     finally { btn.disabled = false; }
   });
 
-  async function loadPeople() { people = await api("/api/people"); renderHome(); renderDatePoll(); renderRopes(); }
+  async function loadPeople() { people = await api("/api/people"); renderAllPolls(); }
   async function loadVotes() { votes = await api("/api/polls"); renderAllPolls(); }
   async function loadPhotos() { const [prep, trip] = await Promise.all([api("/api/photos?album=prep"), api("/api/photos?album=trip")]); livePhotos = { prep, trip }; renderPhotos(); }
   async function catchUp() {
@@ -1434,6 +1460,23 @@ body.locked { overflow: hidden; }
       connectStream();
     } catch (err) { if (token) toast(err.message); }
   }
+
+  // host: tap a person to mark them as (not) coming
+  document.addEventListener("click", async e => {
+    const chipEl = e.target.closest("[data-pid]");
+    if (chipEl && (chipEl.closest("#peopleList") || chipEl.closest("#outList"))) { const id = +chipEl.dataset.pid; personOpen = personOpen === id ? null : id; renderHome(); return; }
+    if (e.target.closest("[data-panelclose]")) { personOpen = null; renderHome(); return; }
+    const set = e.target.closest("[data-setcoming]");
+    if (set && personOpen != null) {
+      const coming = set.dataset.setcoming === "true", who = (people.find(p => p.id === personOpen) || {}).name || "They";
+      set.disabled = true;
+      try {
+        const u = await api(`/api/people/${personOpen}`, { method: "PATCH", body: { coming } });
+        people = people.map(p => p.id === u.id ? u : p); personOpen = null;
+        renderAllPolls(); toast(coming ? `${who} is back on the list` : `${who} marked as not coming`);
+      } catch (err) { set.disabled = false; toast(err.message); }
+    }
+  });
 
   $("#arrivalForm").addEventListener("submit", async e => {
     e.preventDefault();
